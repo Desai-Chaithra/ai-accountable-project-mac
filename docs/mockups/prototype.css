@@ -1,0 +1,95 @@
+/* Shared prototype chrome: tables, search, dialogs, menus, toasts.
+   Colors come from each theme's tokens; nothing here changes a theme's look. */
+
+[data-view][hidden]{display:none !important}
+
+.p-appbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:18px}
+.p-appbar .p-search{min-width:230px}
+@media (max-width:1180px){.p-appbar .p-search{min-width:170px}}
+.p-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
+.p-head h1{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.p-head .p-sub{font-family:"Instrument Serif",serif;font-style:italic;font-size:19px;color:var(--ink2);margin-top:4px}
+.p-btn{border:0;border-radius:10px;padding:9px 15px;font:600 13px "Instrument Sans";cursor:pointer;display:inline-flex;align-items:center;gap:7px;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);white-space:nowrap}
+.p-btn.primary{background:var(--green);color:var(--ink)}
+.p-btn.dark{background:var(--ink);color:#fff}
+.p-btn:hover{filter:brightness(.97)}
+.p-btn:focus-visible,.p-avatar:focus-visible,.p-search:focus-within{outline:2px solid var(--green);outline-offset:2px}
+
+/* global search */
+.p-search{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:999px;padding:8px 14px;box-shadow:var(--shadow);min-width:210px}
+.p-search svg{flex:none;color:var(--muted);width:13px;height:13px}
+.p-search input{border:0;background:transparent;outline:none;font:500 12.5px "Instrument Sans";color:var(--ink);width:100%;min-width:0}
+.p-search input::placeholder{color:var(--muted);font-weight:400}
+.p-search input::-webkit-search-cancel-button{display:none}
+
+/* avatar + menu */
+.p-avatar{width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--ink);border:0;font:700 12px "Instrument Sans";display:grid;place-items:center;cursor:pointer;flex:none}
+.p-menu{position:fixed;z-index:80;min-width:210px;background:var(--panel);border-radius:14px;box-shadow:0 12px 40px rgba(7,59,76,.18);padding:8px;display:none}
+.p-menu.open{display:block}
+.p-menu .who{padding:9px 10px 10px}
+.p-menu .who b{display:block;font-size:13px}
+.p-menu .who span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.p-menu hr{border:0;border-top:1px solid var(--hair);margin:6px 4px}
+.p-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:8px;font:500 12.5px "Instrument Sans";color:var(--ink);cursor:pointer}
+.p-menu button:hover{background:var(--page)}
+
+/* tables */
+.p-panel{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:8px 8px 10px;min-width:0}
+.p-table-meta{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 10px;font-size:11.5px;color:var(--muted)}
+.p-table-meta b{font-family:"JetBrains Mono";font-weight:600;color:var(--ink)}
+.p-table{width:100%;border-collapse:collapse;font-size:13px}
+.p-table th{text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:10px 14px;white-space:nowrap;cursor:pointer;user-select:none}
+.p-table th .arrow{font-family:"JetBrains Mono";font-size:9px;opacity:.45;margin-left:4px}
+.p-table th.sorted .arrow{opacity:1;color:var(--ink)}
+.p-table td{padding:12px 14px;border-top:1px solid var(--hair);vertical-align:middle}
+.p-table tbody tr:hover{background:#FAFCFC}
+.p-table .p-name{font-weight:600;font-size:13.5px;letter-spacing:-.01em;white-space:nowrap}
+.p-table .p-under{font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap}
+.p-table .p-mono{font-family:"JetBrains Mono";font-size:12px;font-variant-numeric:tabular-nums}
+.p-table .p-right{text-align:right}
+.p-table .p-link{color:var(--cerulean)}
+.p-chip{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.p-chip.lead{background:rgba(17,138,178,.13);color:var(--cerulean)}
+.p-chip.qualified{background:rgba(255,193,69,.2);color:var(--marigold-ink)}
+.p-chip.customer{background:rgba(6,214,160,.16);color:var(--green-ink)}
+.p-stage{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.p-st--new{background:rgba(17,138,178,.13);color:var(--cerulean)}
+.p-st--qualified{background:rgba(6,214,160,.16);color:var(--green-ink)}
+.p-st--proposal{background:rgba(255,193,69,.22);color:var(--marigold-ink)}
+.p-st--negotiation{background:rgba(247,140,107,.2);color:var(--coral-ink)}
+.p-st--won{background:rgba(5,130,100,.14);color:var(--green-ink)}
+.p-st--lost{background:rgba(239,71,111,.13);color:var(--raspberry)}
+.p-late{display:inline-flex;align-items:center;border-radius:5px;padding:1px 5px;font-family:"JetBrains Mono";font-size:8.5px;font-weight:600;background:rgba(239,71,111,.12);color:var(--raspberry);margin-left:5px}
+.p-empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:12.5px}
+.p-empty b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:3px}
+
+/* dialogs */
+.p-overlay{position:fixed;inset:0;background:rgba(7,59,76,.42);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:56px 20px 40px;overflow:auto}
+.p-overlay[hidden]{display:none}
+.p-modal{background:var(--panel);border-radius:20px;box-shadow:0 24px 70px rgba(4,35,46,.3);width:min(540px,100%);padding:22px 24px 20px;animation:pPop .18s ease}
+@keyframes pPop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.p-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:4px}
+.p-modal-head h3{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.p-modal-head p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.p-close{width:30px;height:30px;border-radius:50%;border:0;background:var(--page);color:var(--ink2);font-size:17px;line-height:1;cursor:pointer;flex:none}
+.p-form{display:grid;grid-template-columns:1fr 1fr;gap:13px 14px;margin-top:16px}
+.p-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.p-field.span2{grid-column:1/-1}
+.p-field label{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.p-field input,.p-field select,.p-field textarea{width:100%;border:1px solid #DCE6E9;border-radius:9px;background:#FBFDFD;padding:9px 11px;font:500 13px "Instrument Sans";color:var(--ink);outline:none}
+.p-field textarea{resize:vertical;min-height:68px}
+.p-field input:focus,.p-field select:focus,.p-field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(6,214,160,.16);background:#fff}
+.p-field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.p-modal-foot{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid var(--hair)}
+.p-modal-foot .p-btn{padding:10px 17px}
+.p-hint-inline{font-size:10.5px;color:var(--muted);margin-top:-2px}
+
+/* toast */
+.p-toast{position:fixed;right:24px;bottom:24px;z-index:120;background:var(--ink);color:var(--mist);border-radius:12px;padding:12px 16px;font-size:12.5px;box-shadow:0 16px 40px rgba(4,35,46,.3);display:flex;align-items:center;gap:9px;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;max-width:360px}
+.p-toast.show{opacity:1;transform:none}
+.p-toast i{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+
+/* small screens: the mockups are desktop-first, this only prevents overflow */
+@media (max-width:1180px){
+  .p-table .p-hide-sm{display:none}
+}

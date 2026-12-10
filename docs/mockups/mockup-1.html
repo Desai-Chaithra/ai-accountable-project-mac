@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Accountable mockup 1 — Midnight rail</title>
+<style>
+@font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: block; }
+
+:root{
+  --page:#F0F4F5; --panel:#FFFFFF; --ink:#073B4C; --ink2:#4A6670; --muted:#7C9199;
+  --hair:#E6EDEF; --green:#06D6A0; --green-ink:#058264; --marigold:#FFC145; --marigold-ink:#A8730A;
+  --coral:#F78C6B; --coral-ink:#C2542F; --cerulean:#118AB2; --raspberry:#EF476F; --mist:#CDD8DB;
+  --shadow:0 1px 2px rgba(7,59,76,.06), 0 10px 28px rgba(7,59,76,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--page)}
+body{font-family:"Instrument Sans",sans-serif;color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.serif{font-family:"Instrument Serif",serif;font-weight:400}
+
+.app{display:grid;grid-template-columns:232px 1fr;min-height:900px;background:var(--page)}
+/* ---------- sidebar ---------- */
+.side{background:var(--ink);color:var(--mist);padding:26px 16px 20px;display:flex;flex-direction:column;gap:30px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px}
+.brand-mark{width:26px;height:26px;border-radius:8px;background:var(--green);display:grid;place-items:center;color:var(--ink);font-family:"JetBrains Mono";font-size:13px;font-weight:700}
+.brand-name{font-size:16px;font-weight:600;letter-spacing:-.01em;color:#fff}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;color:var(--mist);text-decoration:none;font-size:13.5px;font-weight:500}
+.nav a svg{opacity:.8}
+.nav a.on{background:var(--green);color:var(--ink);font-weight:600}
+.nav a.on svg{opacity:1}
+.side-foot{margin-top:auto;padding:0 10px;display:flex;flex-direction:column;gap:6px}
+.side-foot .label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7FA0AB}
+.side-foot .date{font-family:"JetBrains Mono";font-size:12.5px;color:var(--mist)}
+.demo{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#8FB0BA}
+.demo i{width:6px;height:6px;border-radius:50%;background:var(--green);display:block}
+
+/* ---------- main ---------- */
+.main{padding:30px 32px 36px;min-width:0}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:24px}
+.page-head h1{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.page-head .tag{font-family:"Instrument Serif";font-size:19px;font-style:italic;color:var(--ink2);margin-top:4px}
+.head-right{display:flex;align-items:center;gap:12px}
+.date-pill{background:var(--panel);border-radius:999px;padding:8px 14px;font-size:12px;color:var(--ink2);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:9px;padding:9px 15px;font:600 13px "Instrument Sans";cursor:pointer;background:var(--green);color:var(--ink)}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.btn svg{width:13px;height:13px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.kpi{background:var(--panel);border-radius:16px;padding:18px 20px 16px;box-shadow:var(--shadow)}
+.kpi .label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .value{font-family:"JetBrains Mono";font-size:30px;font-weight:600;letter-spacing:-.03em;margin-top:10px;display:flex;align-items:baseline;gap:3px}
+.kpi .value .cents{font-size:17px;color:var(--ink2)}
+.kpi .under{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:var(--ink2)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:600;font-family:"JetBrains Mono"}
+.chip.up{background:rgba(6,214,160,.16);color:var(--green-ink)}
+.chip.flat{background:var(--page);color:var(--ink2)}
+.chip.late{background:rgba(239,71,111,.12);color:var(--raspberry)}
+
+.row{display:grid;grid-template-columns:1.9fr 1fr;gap:16px;margin-bottom:16px}
+.row.three{grid-template-columns:1fr 1.15fr 1fr}
+.panel{background:var(--panel);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px;min-width:0}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.panel-head h2{font-size:14px;font-weight:600}
+.panel-head .sub{font-size:11.5px;color:var(--muted)}
+.legend{display:flex;align-items:center;gap:14px;font-size:11px;color:var(--ink2)}
+.legend i{width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:5px}
+.chart-wrap{margin-top:6px}
+.chart-wrap svg{display:block;width:100%;height:auto}
+.nav svg,.btn svg{flex:none}
+.axis{font-family:"JetBrains Mono";font-size:9.5px;fill:var(--muted)}
+
+/* funnel */
+.funnel{display:flex;flex-direction:column;gap:11px;margin-top:16px}
+.frow{display:grid;grid-template-columns:64px 1fr 62px;align-items:center;gap:8px}
+.frow .name{font-size:11.5px;color:var(--ink2);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.frow .name i{width:6px;height:6px;border-radius:50%;flex:none}
+.frow .track{height:16px;border-radius:5px;background:var(--page);overflow:hidden}
+.frow .fill{height:100%;border-radius:5px}
+.frow .val{font-family:"JetBrains Mono";font-size:11px;text-align:right;color:var(--ink)}
+.frow .val small{display:block;font-size:9px;color:var(--muted);font-weight:400}
+.foot-note{margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);display:flex;justify-content:space-between;font-size:11px;color:var(--ink2)}
+.foot-note strong{font-family:"JetBrains Mono";color:var(--ink);font-weight:600}
+
+/* activity */
+.acts{display:flex;flex-direction:column;margin-top:10px}
+.act{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--hair)}
+.act:first-child{border-top:0}
+.act .ico{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--page);color:var(--ink2);font-size:11px}
+.act .ico.win{background:rgba(6,214,160,.16);color:var(--green-ink)}
+.act .ico.move{background:rgba(17,138,178,.12);color:var(--cerulean)}
+.act .txt{font-size:12px;line-height:1.4;color:var(--ink)}
+.act .txt span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.act .when{font-family:"JetBrains Mono";font-size:10px;color:var(--muted);white-space:nowrap;padding-top:3px}
+
+/* follow ups */
+.fu-group{margin-top:12px}
+.fu-title{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fu-title .count{font-family:"JetBrains Mono";background:var(--page);border-radius:999px;padding:1px 7px;font-size:9.5px;letter-spacing:0}
+.fu-title.overdue .count{background:rgba(239,71,111,.12);color:var(--raspberry)}
+.fu{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--hair)}
+.fu:last-child{border-bottom:0}
+.fu .check{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--mist);margin-top:2px}
+.fu .what{font-size:11.5px;line-height:1.35}
+.fu .what span{display:block;font-size:10.5px;color:var(--muted)}
+.fu .due{font-family:"JetBrains Mono";font-size:10px;color:var(--ink2);white-space:nowrap;padding-top:2px}
+.fu .due.late{color:var(--raspberry);font-weight:600}
+.all-link{display:inline-block;margin-top:12px;font-size:11.5px;color:var(--cerulean);text-decoration:none;font-weight:600}
+
+/* ---------- second screen ---------- */
+.screen-sep{height:28px;background:var(--page)}
+.board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:20px}
+.board-head .tag{font-family:"Instrument Serif";font-style:italic;font-size:19px;color:var(--ink2);margin-top:4px}
+.board-totals{display:flex;align-items:center;gap:22px}
+.bt{text-align:right}
+.bt .l{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.bt .v{font-family:"JetBrains Mono";font-size:17px;font-weight:600;margin-top:3px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:start}
+.col{background:transparent;min-width:0}
+.col.closed .col-head{background:#F7FAFA}
+.col-head{border-radius:10px;padding:10px 10px 9px;margin-bottom:8px}
+.col-title{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.col-title i{width:7px;height:7px;border-radius:50%;flex:none}
+.col-title .n{margin-left:auto;font-family:"JetBrains Mono";font-size:10px;color:var(--muted);font-weight:500}
+.col-money{display:flex;justify-content:space-between;align-items:baseline;margin-top:5px}
+.col-money .v{font-family:"JetBrains Mono";font-size:11.5px;font-weight:600}
+.col-money .e{font-family:"JetBrains Mono";font-size:9px;color:var(--muted)}
+.add-card{display:flex;align-items:center;gap:6px;justify-content:center;border:1px dashed #CFDCDF;border-radius:9px;padding:7px;font-size:10.5px;color:var(--muted);margin-bottom:8px;background:transparent}
+.card{background:var(--panel);border-radius:11px;padding:10px 10px 9px;box-shadow:0 1px 2px rgba(7,59,76,.05),0 4px 12px rgba(7,59,76,.05);margin-bottom:8px}
+.card .top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.card .name{font-size:11.5px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.card .prob{font-family:"JetBrains Mono";font-size:8.5px;color:var(--muted);padding-top:1px;white-space:nowrap}
+.card .org{font-size:10px;color:var(--ink2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .contact{font-size:9.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:4px}
+.card .money{font-family:"JetBrains Mono";font-size:10.5px;font-weight:600}
+.card .date{font-family:"JetBrains Mono";font-size:9px;color:var(--muted);white-space:nowrap}
+.card .date.late{color:var(--raspberry);font-weight:600}
+.card .badge-late{font-family:"JetBrains Mono";font-size:8px;font-weight:600;color:var(--raspberry);background:rgba(239,71,111,.1);border-radius:4px;padding:1px 4px}
+.more{display:block;text-align:center;font-size:10px;color:var(--muted);padding:3px 0 6px}
+.add-card{cursor:pointer}
+</style>
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body data-theme="1">
+
+<!-- ============ SCREEN 1: DASHBOARD ============ -->
+<div class="app">
+  <aside class="side">
+    <div class="brand" data-home><span class="brand-mark">A</span><span class="brand-name">Accountable</span></div>
+    <nav class="nav">
+      <a data-route="dashboard" href="#/dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
+      <a data-route="organizations" href="#/organizations"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10"/><path d="M2 21h20"/><path d="M8 7h4M8 11h4M8 15h4"/></svg>Organizations</a>
+      <a data-route="contacts" href="#/contacts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>Contacts</a>
+      <a data-route="deals" href="#/deals"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>Deals</a>
+      <a data-route="pipeline" href="#/pipeline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
+    </nav>
+    <div class="side-foot">
+      <span class="label">Today</span>
+      <span class="date">Thu 10 Dec 2026</span>
+      <span class="demo"><i></i>Demo data</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="p-appbar">
+      <label class="p-search" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" data-search placeholder="Search records" autocomplete="off">
+      </label>
+      <button class="btn ghost" data-action="activity">Log activity</button>
+      <button class="p-avatar" data-avatar title="Account menu">SK</button>
+    </div>
+    <section class="proto-view" data-view="dashboard">
+    <header class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <div class="tag">Your pipeline at a glance</div>
+      </div>
+      <div class="head-right">
+        <button class="btn" data-action="deal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>New deal</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="label">Revenue won</div>
+        <div class="value">$612,000</div>
+        <div class="under"><span class="chip up">+18%</span> vs previous 12 months</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Deals won</div>
+        <div class="value">8</div>
+        <div class="under"><span class="chip flat">$76,500 avg</span> per deal</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Open pipeline</div>
+        <div class="value">$1,284,000</div>
+        <div class="under"><span class="chip flat">22 open</span> across four stages</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Expected revenue</div>
+        <div class="value">$561,800</div>
+        <div class="under"><span class="chip flat">44%</span> weighted close rate</div>
+      </div>
+    </section>
+
+    <section class="row">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Revenue won</h2>
+          <div class="legend"><span><i style="background:var(--green)"></i>Per month</span><span class="mono" style="font-size:10px;color:var(--muted)">USD</span></div>
+        </div>
+        <div class="chart-wrap" id="line1"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Pipeline by stage</h2>
+          <span class="sub">All six stages</span>
+        </div>
+        <div class="funnel">
+          <div class="frow"><div class="name"><i style="background:#118AB2"></i>New</div><div class="track"><div class="fill" style="width:44%;background:#118AB2"></div></div><div class="val">$268,000<small>7 deals</small></div></div>
+          <div class="frow"><div class="name"><i style="background:#06D6A0"></i>Qualified</div><div class="track"><div class="fill" style="width:51%;background:#06D6A0"></div></div><div class="val">$312,000<small>5 deals</small></div></div>
+          <div class="frow"><div class="name"><i style="background:#FFC145"></i>Proposal</div><div class="track"><div class="fill" style="width:46%;background:#FFC145"></div></div><div class="val">$284,000<small>6 deals</small></div></div>
+          <div class="frow"><div class="name"><i style="background:#F78C6B"></i>Negotiation</div><div class="track"><div class="fill" style="width:69%;background:#F78C6B"></div></div><div class="val">$420,000<small>4 deals</small></div></div>
+          <div class="frow"><div class="name"><i style="background:#058264"></i>Won</div><div class="track"><div class="fill" style="width:100%;background:#058264"></div></div><div class="val">$612,000<small>8 deals</small></div></div>
+          <div class="frow"><div class="name"><i style="background:#EF476F"></i>Lost</div><div class="track"><div class="fill" style="width:16%;background:#EF476F"></div></div><div class="val">$96,000<small>3 deals</small></div></div>
+        </div>
+        <div class="foot-note"><span>Expected from open</span><strong>$561,800</strong></div>
+      </div>
+    </section>
+
+    <section class="row three">
+      <div class="panel">
+        <div class="panel-head"><h2>Deals won</h2><span class="sub">Per month</span></div>
+        <div class="chart-wrap" id="bar1"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Recent activity</h2><span class="sub">Newest first</span></div>
+        <div class="acts" data-recent>
+          <div class="act"><div class="ico win">✓</div><div class="txt">Moved from Negotiation to Won<span>Northwind Retail · CRM rollout</span></div><div class="when">Dec 9</div></div>
+          <div class="act"><div class="ico">☎</div><div class="txt">Call with Priya Nair about rollout dates<span>Northwind Retail</span></div><div class="when">Dec 9</div></div>
+          <div class="act"><div class="ico">✉</div><div class="txt">Sent revised proposal<span>Solstice Technology · Commerce replatform</span></div><div class="when">Dec 8</div></div>
+          <div class="act"><div class="ico move">→</div><div class="txt">Moved from Proposal to Negotiation<span>Vantage Logistics · Enterprise licence</span></div><div class="when">Dec 8</div></div>
+          <div class="act"><div class="ico">✎</div><div class="txt">Budget approved for Q1<span>Calder Health · ERP discovery</span></div><div class="when">Dec 7</div></div>
+          <div class="act"><div class="ico move">→</div><div class="txt">Moved from Qualified to Proposal<span>Blue Harbor Finance · Analytics rollout</span></div><div class="when">Dec 5</div></div>
+          <div class="act"><div class="ico">☎</div><div class="txt">Security questions answered<span>Vantage Logistics</span></div><div class="when">Dec 4</div></div>
+          <div class="act"><div class="ico">✉</div><div class="txt">Contract redlines returned<span>Solstice Technology</span></div><div class="when">Dec 3</div></div>
+          <div class="act"><div class="ico">✎</div><div class="txt">Intro call, exploring options<span>Helix Manufacturing</span></div><div class="when">Dec 2</div></div>
+          <div class="act"><div class="ico move">→</div><div class="txt">Moved from New to Qualified<span>Northwind Retail · Mobile app phase 2</span></div><div class="when">Dec 1</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Follow-ups</h2><span class="sub">4 open</span></div>
+        <div class="fu-group">
+          <div class="fu-title overdue"><span>Overdue</span><span class="count">2</span></div>
+          <div class="fu"><div class="check"></div><div class="what">Call Priya about the rollout plan<span>Northwind Retail</span></div><div class="due late">Dec 8</div></div>
+          <div class="fu"><div class="check"></div><div class="what">Send security questionnaire<span>Vantage Logistics</span></div><div class="due late">Dec 5</div></div>
+        </div>
+        <div class="fu-group">
+          <div class="fu-title"><span>Next 7 days</span><span class="count">2</span></div>
+          <div class="fu"><div class="check"></div><div class="what">Confirm contract start date<span>Solstice Technology</span></div><div class="due">Dec 11</div></div>
+          <div class="fu"><div class="check"></div><div class="what">Follow up on ERP discovery<span>Calder Health</span></div><div class="due">Dec 14</div></div>
+        </div>
+        <a class="all-link" href="#">View all follow-ups →</a>
+      </div>
+    </section>
+    </section>
+
+    <section class="proto-view" data-view="pipeline" hidden>
+    <header class="board-head">
+      <div>
+        <h1 style="font-size:26px;font-weight:600;letter-spacing:-.02em">Pipeline</h1>
+        <div class="tag">Drag a deal to move it along</div>
+      </div>
+      <div class="board-totals">
+        <div class="bt"><div class="l">Open pipeline</div><div class="v">$1,284,000</div></div>
+        <div class="bt"><div class="l">Expected</div><div class="v">$561,800</div></div>
+        <div class="bt"><div class="l">Open deals</div><div class="v">22</div></div>
+        <button class="btn" data-action="deal" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>New deal</button>
+      </div>
+    </header>
+
+    <div class="board">
+      <div class="col" data-stage="new">
+        <div class="col-head" style="background:#EAF4F8">
+          <div class="col-title"><i style="background:#118AB2"></i>New<span class="n">7</span></div>
+          <div class="col-money"><span class="v">$268,000</span><span class="e">$26,800</span></div>
+        </div>
+        <div class="add-card" data-action="deal">+ Add deal</div>
+        <div class="card"><div class="top"><div class="name">Website rebuild</div><div class="prob">10%</div></div><div class="org">Northwind Retail</div><div class="contact">Priya Nair</div><div class="foot"><span class="money">$48,000</span><span class="date">Jan 16</span></div></div>
+        <div class="card"><div class="top"><div class="name">Data warehouse pilot</div><div class="prob">10%</div></div><div class="org">Helix Manufacturing</div><div class="contact">Tom Becker</div><div class="foot"><span class="money">$72,000</span><span class="date">Jan 22</span></div></div>
+        <div class="card"><div class="top"><div class="name">Support retainer</div><div class="prob">10%</div></div><div class="org">Blue Harbor Finance</div><div class="contact">Ana Ruiz</div><div class="foot"><span class="money">$24,000</span><span class="date">Feb 3</span></div></div>
+        <span class="more">+ 4 more</span>
+      </div>
+
+      <div class="col" data-stage="qualified">
+        <div class="col-head" style="background:#E9F9F4">
+          <div class="col-title"><i style="background:#06D6A0"></i>Qualified<span class="n">5</span></div>
+          <div class="col-money"><span class="v">$312,000</span><span class="e">$78,000</span></div>
+        </div>
+        <div class="add-card" data-action="deal">+ Add deal</div>
+        <div class="card"><div class="top"><div class="name">ERP discovery</div><div class="prob">25%</div></div><div class="org">Calder Health</div><div class="contact">Dr. Lena Ortiz</div><div class="foot"><span class="money">$65,000</span><span class="date">Feb 6</span></div></div>
+        <div class="card"><div class="top"><div class="name">Mobile app phase 2</div><div class="prob">25%</div></div><div class="org">Northwind Retail</div><div class="contact">Priya Nair</div><div class="foot"><span class="money">$54,000</span><span class="date">Jan 29</span></div></div>
+        <div class="card"><div class="top"><div class="name">Security review</div><div class="prob">25%</div></div><div class="org">Vantage Logistics</div><div class="contact">Marcus Bell</div><div class="foot"><span class="money">$18,500</span><span class="date late">Dec 8</span><span class="badge-late">LATE</span></div></div>
+        <span class="more">+ 2 more</span>
+      </div>
+
+      <div class="col" data-stage="proposal">
+        <div class="col-head" style="background:#FFF7E6">
+          <div class="col-title"><i style="background:#FFC145"></i>Proposal<span class="n">6</span></div>
+          <div class="col-money"><span class="v">$284,000</span><span class="e">$142,000</span></div>
+        </div>
+        <div class="add-card" data-action="deal">+ Add deal</div>
+        <div class="card"><div class="top"><div class="name">Commerce replatform</div><div class="prob">50%</div></div><div class="org">Solstice Technology</div><div class="contact">Grace Kim</div><div class="foot"><span class="money">$96,000</span><span class="date">Feb 20</span></div></div>
+        <div class="card"><div class="top"><div class="name">Analytics rollout</div><div class="prob">50%</div></div><div class="org">Blue Harbor Finance</div><div class="contact">Ana Ruiz</div><div class="foot"><span class="money">$42,000</span><span class="date">Jan 30</span></div></div>
+        <div class="card"><div class="top"><div class="name">Field service app</div><div class="prob">50%</div></div><div class="org">Helix Manufacturing</div><div class="contact">Tom Becker</div><div class="foot"><span class="money">$38,000</span><span class="date">Dec 19</span></div></div>
+        <span class="more">+ 3 more</span>
+      </div>
+
+      <div class="col" data-stage="negotiation">
+        <div class="col-head" style="background:#FEF1EC">
+          <div class="col-title"><i style="background:#F78C6B"></i>Negotiation<span class="n">4</span></div>
+          <div class="col-money"><span class="v">$420,000</span><span class="e">$315,000</span></div>
+        </div>
+        <div class="add-card" data-action="deal">+ Add deal</div>
+        <div class="card"><div class="top"><div class="name">Enterprise licence</div><div class="prob">75%</div></div><div class="org">Vantage Logistics</div><div class="contact">Marcus Bell</div><div class="foot"><span class="money">$120,000</span><span class="date">Jan 12</span></div></div>
+        <div class="card"><div class="top"><div class="name">Managed services</div><div class="prob">75%</div></div><div class="org">Calder Health</div><div class="contact">Dr. Lena Ortiz</div><div class="foot"><span class="money">$84,000</span><span class="date">Dec 22</span></div></div>
+        <div class="card"><div class="top"><div class="name">Partner portal</div><div class="prob">75%</div></div><div class="org">Solstice Technology</div><div class="contact">Grace Kim</div><div class="foot"><span class="money">$58,000</span><span class="date late">Dec 5</span><span class="badge-late">LATE</span></div></div>
+        <span class="more">+ 1 more</span>
+      </div>
+
+      <div class="col closed" data-stage="won">
+        <div class="col-head">
+          <div class="col-title"><i style="background:#058264"></i>Won<span class="n">8</span></div>
+          <div class="col-money"><span class="v">$612,000</span><span class="e">closed</span></div>
+        </div>
+        <div class="add-card" data-action="deal">+ Add deal</div>
+        <div class="card"><div class="top"><div class="name">CRM rollout</div><div class="prob">100%</div></div><div class="org">Northwind Retail</div><div class="contact">Priya Nair</div><div class="foot"><span class="money">$100,000</span><span class="date">Dec 2</span></div></div>
+        <div class="card"><div class="top"><div class="name">Cloud migration</div><div class="prob">100%</div></div><div class="org">Solstice Technology</div><div class="contact">Grace Kim</div><div class="foot"><span class="money">$88,000</span><span class="date">Nov 18</span></div></div>
+        <span class="more">+ 6 more</span>
+      </div>
+
+      <div class="col closed" data-stage="lost">
+        <div class="col-head">
+          <div class="col-title"><i style="background:#EF476F"></i>Lost<span class="n">3</span></div>
+          <div class="col-money"><span class="v">$96,000</span><span class="e">closed</span></div>
+        </div>
+        <div class="add-card" data-action="deal">+ Add deal</div>
+        <div class="card"><div class="top"><div class="name">Payroll integration</div><div class="prob">0%</div></div><div class="org">Blue Harbor Finance</div><div class="contact">Ana Ruiz</div><div class="foot"><span class="money">$36,000</span><span class="date">Nov 7</span></div></div>
+        <span class="more">+ 2 more</span>
+      </div>
+    </div>
+    </section>
+
+    <section class="proto-view" data-view="organizations" hidden>
+      <header class="p-head">
+        <div><h1>Organizations</h1><div class="p-sub">Companies we do business with</div></div>
+        <button class="p-btn primary" data-action="organization">+ Add organization</button>
+      </header>
+      <div class="p-panel">
+        <div class="p-table-meta"><span data-count="organizations"></span><span>Click a heading to sort</span></div>
+        <div data-table="organizations"></div>
+      </div>
+    </section>
+
+    <section class="proto-view" data-view="contacts" hidden>
+      <header class="p-head">
+        <div><h1>Contacts</h1><div class="p-sub">Leads, qualified contacts and customers</div></div>
+        <button class="p-btn primary" data-action="contact">+ Add contact</button>
+      </header>
+      <div class="p-panel">
+        <div class="p-table-meta"><span data-count="contacts"></span><span>Click a heading to sort</span></div>
+        <div data-table="contacts"></div>
+      </div>
+    </section>
+
+    <section class="proto-view" data-view="deals" hidden>
+      <header class="p-head">
+        <div><h1>Deals</h1><div class="p-sub">Every sale in one place</div></div>
+        <button class="p-btn primary" data-action="deal">+ Add deal</button>
+      </header>
+      <div class="p-panel">
+        <div class="p-table-meta"><span data-count="deals"></span><span>Click a heading to sort</span></div>
+        <div data-table="deals"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="prototype.js"></script>
+<script>
+function money(n){ return "$" + n.toLocaleString("en-US"); }
+function lineChart(host, data, labels){
+  const W=780,H=228,l=46,r=14,t=14,b=30;
+  const max=120, min=0;
+  const px=i=> l + i*(W-l-r)/11;
+  const py=v=> H-b - ((v-min)/(max-min))*(H-t-b);
+  let d="M "+px(0)+" "+py(data[0]);
+  for(let i=1;i<data.length;i++){ d+=" L "+px(i)+" "+py(data[i]); }
+  const area=d+" L "+px(11)+" "+(H-b)+" L "+px(0)+" "+(H-b)+" Z";
+  let grid="";
+  [0,40,80,120].forEach(v=>{
+    const y=py(v);
+    grid+=`<line x1="${l}" y1="${y}" x2="${W-r}" y2="${y}" stroke="#EDF2F3" stroke-width="1"/>`;
+    grid+=`<text x="${l-9}" y="${y+3}" text-anchor="end" class="axis">${v===0?"$0":"$"+v+"k"}</text>`;
+  });
+  let xs="";
+  labels.forEach((lab,i)=>{ xs+=`<text x="${px(i)}" y="${H-8}" text-anchor="middle" class="axis">${lab}</text>`; });
+  let dots="";
+  data.forEach((v,i)=>{ if(v>0) dots+=`<circle cx="${px(i)}" cy="${py(v)}" r="3.1" fill="#fff" stroke="#06D6A0" stroke-width="2"/>`; });
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue won per month, last 12 months">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06D6A0" stop-opacity=".16"/><stop offset="1" stop-color="#06D6A0" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#g1)"/><path d="${d}" fill="none" stroke="#06D6A0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}${xs}
+  </svg>`;
+}
+function barChart(host, data, labels){
+  const W=340,H=228,l=30,r=8,t=14,b=30;
+  const base=H-b, max=2;
+  const step=(W-l-r)/12, bw=12;
+  let grid="";
+  [0,1,2].forEach(v=>{ const y=base-(v/max)*(base-t); grid+=`<line x1="${l}" y1="${y}" x2="${W-r}" y2="${y}" stroke="#EDF2F3"/><text x="${l-8}" y="${y+3}" text-anchor="end" class="axis">${v}</text>`; });
+  let bars="", xs="";
+  data.forEach((v,i)=>{
+    const x=l+i*step+(step-bw)/2, h=(v/max)*(base-t), y=base-h;
+    bars+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="3" fill="#FFC145"/>`;
+    if(i%2===0) xs+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" class="axis">${labels[i]}</text>`;
+  });
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Deals won per month, last 12 months">${grid}${bars}${xs}</svg>`;
+}
+const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+lineChart(document.getElementById("line1"), [0,48,0,63,0,92,71,0,76,88,74,100], months);
+barChart(document.getElementById("bar1"), [0,1,0,1,0,1,1,0,1,1,1,1], months);
+</script>
+</body>
+</html>
