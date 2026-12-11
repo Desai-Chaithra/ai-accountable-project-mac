@@ -34,7 +34,12 @@ test("dragging a card across columns changes stage and probability, and survives
   const proposal = await boxes(page, "Proposal column");
 
   const source = await card(page, "CRM extension");
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PATCH" && response.url().includes("/move"),
+  );
   await dragTo(page, source, proposal!.x + proposal!.width / 2, proposal!.y + proposal!.height - 30);
+  await saved;
 
   await expect(
     page.getByRole("region", { name: "Proposal column" }).getByRole("button", {
@@ -73,12 +78,17 @@ test("dragging within a column reorders it and the order survives a refresh", as
     .getByRole("button", { name: /^Deal / })
     .last();
 
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PATCH" && response.url().includes("/move"),
+  );
   await dragTo(
     page,
     first,
     qualified!.x + qualified!.width / 2,
     qualified!.y + qualified!.height - 20,
   );
+  await saved;
 
   await page.reload();
   const after = page
