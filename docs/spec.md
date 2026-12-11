@@ -14,6 +14,8 @@ What the first version does and how it is built. It follows `docs/intent.md` and
 8. **Fonts work offline.** Instrument Sans, Instrument Serif and JetBrains Mono are self-hosted through npm font packages, so no network request is made at runtime.
 9. **Money input.** Whole US dollars only in the MVP (no cents field), shown as `$120,000`. Amounts are stored as integer cents so later work can add cents without a data migration; cents are never displayed in the MVP.
 10. **One record per drag.** A drag saves once, on drop. Dropping a card back where it started saves nothing and shows no message.
+11. **Chosen visual direction.** Mockup 1, "Midnight rail" (`docs/mockups/mockup-1.html`), is the visual reference: full Midnight sidebar, white panels on Sea Mist, a Sea Green line chart and a horizontal funnel. Behaviour still comes from this spec, not the mockups.
+12. **Status filter state (resolves C1).** The Contacts status filter lives in the URL with the rest of the table state, so a filtered view survives a refresh and can be shared. It resets when the page is opened without that parameter (for example from the sidebar), which is the "reopened" case in R4.3.
 
 ## 1. Scope
 
@@ -52,7 +54,7 @@ Applies to the Organizations, Contacts and Deals tables.
 
 - **R4.1** Fields: name (required), email, phone, job title, organization (required when adding or editing), status (lead, qualified or customer, default lead). Status changes only when someone edits it.
 - **R4.2** Columns: name, organization, status, email, phone. Status is shown as a chip. Name and status are sortable.
-- **R4.3** A status filter offers All, Lead, Qualified, Customer and combines with search and sorting. It resets to All when the page is reopened.
+- **R4.3** A status filter offers All, Lead, Qualified, Customer and combines with search and sorting. It lives in the URL, so a filtered view survives a refresh; it resets to All when the page is opened without a `status` parameter (see decision 12).
 - **R4.4** Opening a contact shows their details, their organization, and a timeline of their activities and the stage changes of deals where they are the main contact, newest first.
 - **R4.5** Delete is blocked when the contact is the main contact on open or closed deals. The dialog lists those deals with links so another contact can be assigned first. Otherwise the contact and their activities are deleted.
 - **R4.6** A contact with no organization (after an organization delete) can be edited, but saving requires choosing an organization.

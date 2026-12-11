@@ -24,4 +24,6 @@ The mockups open directly in Chrome, so they can also be reviewed without the sc
 
 ## Choosing
 
+The chosen direction is **mockup 1, "Midnight rail"**. It is the visual reference for the build: full Midnight sidebar, white panels on Sea Mist, a Sea Green line chart and a horizontal funnel. Behaviour comes from `docs/spec.md`, not the mockups, wherever the two differ.
+
 Pick one file, then the choice and the reasons go into `docs/spec.md`. The other two stay here as a record. Elements can be mixed, but the build follows one direction so the result stays coherent.

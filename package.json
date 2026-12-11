@@ -1,0 +1,27 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run uvicorn app.main:app --reload --port 8000",
+    "dev:web": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "lint": "uv run ruff check backend && npm run typecheck -w frontend",
+    "test": "npm run test:api && npm run test:web && npm run test:e2e",
+    "test:api": "uv run pytest backend/tests -q",
+    "test:web": "npm run test -w frontend",
+    "test:e2e": "playwright test",
+    "seed": "uv run python -m app.seed",
+    "gen:api": "uv run python -m app.export_openapi && openapi-typescript openapi.json -o frontend/src/api/generated.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "concurrently": "^9.1.0",
+    "openapi-typescript": "^7.4.4"
+  }
+}
