@@ -491,7 +491,9 @@ export interface components {
             deal: components["schemas"]["DealOut"];
             /** Totals */
             totals: {
-                [key: string]: number;
+                [key: string]: {
+                    [key: string]: number;
+                };
             };
         };
         /** DealOut */

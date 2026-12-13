@@ -289,7 +289,7 @@ class DealDetail(_Base):
 
 class DealMoveResult(_Base):
     deal: DealOut
-    totals: dict[str, int]
+    totals: dict[str, dict[str, int]]
 
 
 class StageColumn(_Base):

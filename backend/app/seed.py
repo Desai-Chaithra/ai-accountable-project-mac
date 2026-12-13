@@ -165,22 +165,29 @@ ACTIVITIES = [
 ]
 
 
+OPEN_STAGES = ("new", "qualified", "proposal", "negotiation")
+
+
 def _history(stage: str, created_offset: int, close_offset: int) -> list[tuple[str | None, str, int]]:
     """A plausible path from creation to the current stage.
 
+    Open stages move forward through the open pipeline. Won and Lost finish
+    their history from Negotiation, so a Lost deal never passes through Won.
     Closed deals finish their history on their close date. Open deals finish a
     few days ago, so no timeline entry is ever in the future.
     """
-    rank = STAGE_ORDER.index(stage)
-    if rank == 0:
+    if stage == "new":
         return [(None, "new", created_offset)]
+    if stage in ("won", "lost"):
+        targets = [*OPEN_STAGES[1:], stage]
+    else:
+        targets = list(OPEN_STAGES[1 : OPEN_STAGES.index(stage) + 1])
     end_offset = close_offset if stage in ("won", "lost") else min(-2, created_offset + 1)
     path: list[tuple[str | None, str, int]] = [(None, "new", created_offset)]
     span = end_offset - created_offset
     previous = "new"
-    for index in range(1, rank + 1):
-        target = STAGE_ORDER[index]
-        offset = created_offset + round(span * index / rank)
+    for index, target in enumerate(targets, start=1):
+        offset = created_offset + round(span * index / len(targets))
         path.append((previous, target, offset))
         previous = target
     return path

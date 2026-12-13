@@ -120,8 +120,16 @@ def move_deal(
     payload: DealMove,
     connection: Connection = Depends(get_connection),
 ) -> dict:
+    row = get_deal(connection, deal_id)
+    if row is None:
+        raise errors.not_found("Deal")
+    from_stage = row.stage
     moved = deal_rules.move_deal(connection, deal_id, payload.stage, payload.index)
-    totals = deal_rules.open_totals(connection)
+    # §3.5: return the two affected columns' new totals, not the board totals.
+    totals = {
+        "from": deal_rules.column_totals(connection, from_stage),
+        "to": deal_rules.column_totals(connection, moved["stage"]),
+    }
     connection.commit()
     return {"deal": moved, "totals": totals}
 

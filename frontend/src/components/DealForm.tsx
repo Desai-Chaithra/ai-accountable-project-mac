@@ -46,6 +46,7 @@ export function DealForm({ open, onOpenChange, deal, stage }: Props) {
     handleSubmit,
     reset,
     setValue,
+    getValues,
     watch,
     setError,
     formState: { errors, isSubmitting },
@@ -69,20 +70,33 @@ export function DealForm({ open, onOpenChange, deal, stage }: Props) {
           }
         : blank,
     );
-    previousContact.current = "";
+    previousContact.current = deal ? String(deal.main_contact_id) : "";
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, deal, stage, reset]);
 
   const contactId = watch("main_contact_id");
   const previousContact = useRef(contactId);
+  const people = contacts.data?.items ?? [];
 
-  /** Picking a contact fills their organization; the user may clear it after. */
+  /**
+   * R5.2: picking a contact fills their organization only when the deal's
+   * organization is empty or still points at the previous contact's company.
+   * A manually chosen or cleared organization is left alone.
+   */
   useEffect(() => {
-    if (contactId === previousContact.current) return;
+    if (contactId === previousContact.current || !contacts.data) return;
+    const previousId = previousContact.current;
     previousContact.current = contactId;
-    const person = contacts.data?.items.find((item) => String(item.id) === contactId);
-    setValue("organization_id", person?.organization_id ? String(person.organization_id) : "");
-  }, [contactId, contacts.data, setValue]);
+    const person = people.find((item) => String(item.id) === contactId);
+    const previousPerson = people.find((item) => String(item.id) === previousId);
+    const currentOrganization = getValues("organization_id");
+    const previousOrganization = previousPerson?.organization_id
+      ? String(previousPerson.organization_id)
+      : "";
+    if (!currentOrganization || currentOrganization === previousOrganization) {
+      setValue("organization_id", person?.organization_id ? String(person.organization_id) : "");
+    }
+  }, [contactId, people, getValues, setValue]);
 
   const submit = handleSubmit(async (values) => {
     const body = {
@@ -91,8 +105,8 @@ export function DealForm({ open, onOpenChange, deal, stage }: Props) {
       main_contact_id: Number(values.main_contact_id),
       stage: values.stage,
       value_cents: inputToCents(values.value),
-      probability: values.probability ? Number(values.probability) : null,
       close_date: values.close_date,
+      ...(values.probability ? { probability: Number(values.probability) } : {}),
     };
     try {
       if (editing) {
@@ -114,8 +128,6 @@ export function DealForm({ open, onOpenChange, deal, stage }: Props) {
       }
     }
   });
-
-  const people = contacts.data?.items ?? [];
 
   return (
     <Drawer
@@ -188,7 +200,11 @@ export function DealForm({ open, onOpenChange, deal, stage }: Props) {
           label="Probability"
           htmlFor="deal-probability"
           error={errors.probability?.message}
-          hint="Leave blank to use the stage's default."
+          hint={
+            editing
+              ? "Leave blank to keep the current probability."
+              : "Set from the stage when the deal is created; edit it afterwards."
+          }
         >
           <input
             id="deal-probability"

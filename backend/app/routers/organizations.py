@@ -42,11 +42,7 @@ def list_organizations(
     connection: Connection = Depends(get_connection),
 ) -> dict:
     statement = organization_select()
-    statement = search.apply_search(
-        statement,
-        [organizations.c.name, organizations.c.industry, organizations.c.website],
-        q,
-    )
+    statement = search.apply_search(statement, [organizations.c.name], q)
     statement = search.apply_sort(statement, sort, dir, SORTABLE, "name")
     rows = connection.execute(statement).all()
     return {"items": [organization_out(row) for row in rows], "total": len(rows)}

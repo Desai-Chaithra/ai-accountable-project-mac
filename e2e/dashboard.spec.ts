@@ -7,7 +7,7 @@ type Api = {
   open_expected_cents: number;
   open_count: number;
   months: { label: string; revenue_cents: number; deals_won: number }[];
-  funnel: { stage: string; count: number; value_cents: number }[];
+  funnel: { stage: string; count: number; value_cents: number; expected_cents: number }[];
   recent: { kind: string; text: string }[];
   follow_ups: { overdue: { id: number; description: string }[]; upcoming: { id: number }[] };
 };
@@ -58,6 +58,9 @@ test("the funnel shows each stage value and count, Won and Lost included", async
     const row = rows.nth(index);
     await expect(row.locator(".value")).toHaveText(money(stage.value_cents));
     await expect(row).toContainText(`${stage.count} deal`);
+    await expect(row.locator(".funnel-expected")).toHaveText(
+      stage.stage === "won" || stage.stage === "lost" ? "—" : money(stage.expected_cents),
+    );
   }
 });
 

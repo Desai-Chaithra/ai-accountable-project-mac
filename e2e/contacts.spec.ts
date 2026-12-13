@@ -6,7 +6,7 @@ test("status filter combines with search and survives a refresh", async ({ page 
   await expect(table.locator("tbody tr").first()).toBeVisible();
 
   await page.getByRole("button", { name: "Customer" }).click();
-  const statuses = table.locator("tbody tr td:nth-child(4)");
+  const statuses = table.locator("tbody tr td:nth-child(3)");
   await expect(statuses.first()).toBeVisible();
   const count = await statuses.count();
   expect(count).toBeGreaterThan(0);
@@ -35,8 +35,8 @@ test("a main contact cannot be deleted, and the dialog lists the deals", async (
   await expect(dialog).toContainText("Delete Priya Nair?");
   await dialog.getByRole("button", { name: "Delete contact" }).click();
   await expect(dialog).toContainText("This contact is the main contact on 2 deals");
-  await expect(dialog).toContainText("CRM rollout");
-  await expect(dialog).toContainText("Mobile app phase 2");
+  await expect(dialog.getByRole("link", { name: "CRM rollout" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Mobile app phase 2" })).toBeVisible();
 
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);

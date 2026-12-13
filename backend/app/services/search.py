@@ -6,6 +6,8 @@ from collections.abc import Iterable, Mapping
 
 from sqlalchemy import Column, Select, case, func, or_
 
+from .. import errors
+
 DIRECTIONS = ("asc", "desc")
 
 
@@ -33,6 +35,8 @@ def resolve_sort(
     allowlist: Mapping[str, Column],
     default: str,
 ) -> tuple[str, int]:
+    if sort not in (None, "") and sort not in allowlist:
+        raise errors.validation({"sort": "Sort by a documented column."})
     key = sort if sort in allowlist else default
     turn = -1 if (direction or "asc").lower() == "desc" else 1
     return key, turn

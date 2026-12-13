@@ -346,7 +346,7 @@ Seeded on first start and by `npm run seed`, with dates relative to today:
 
 - 12 organizations across technology, finance, healthcare, retail, manufacturing, logistics and professional services, with believable names and websites, two of them with notes.
 - 26 contacts spread over all three statuses and most organizations, two contacts with no organization so the "No organization" state is visible. Real-looking names, company email addresses, phone numbers and job titles.
-- 32 deals, $5,000–$150,000, across all six stages: about 8 won in the last 12 months, 3 lost, 18 open with close dates spread over the next 5 months, and 3 open deals past their close date. Every deal has a main contact; one open deal has no organization.
+- 32 deals, $5,000–$150,000, across all six stages: 8 won in the last 12 months, 3 lost and 21 open with close dates spread over the next 5 months, and 3 open deals past their close date. Every deal has a main contact; one open deal has no organization.
 - 40 activities of all three types, with 3 overdue follow-ups and 3 due within 7 days, and several already-done follow-ups for context.
 - Stage history for the won, lost and later-stage deals, so timelines and the dashboard's recent activity have realistic depth.
 

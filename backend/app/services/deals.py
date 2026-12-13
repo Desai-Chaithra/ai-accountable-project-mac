@@ -99,9 +99,8 @@ def create_deal(conn: Connection, data: dict[str, Any]) -> dict:
     _require_organization(conn, data.get("organization_id"))
     stage = data["stage"]
     close_date = data["close_date"]
-    probability = data.get("probability")
-    if probability is None:
-        probability = STAGE_PROBABILITY[stage]
+    # R5.3: a new deal takes the stage's probability; a typed value is ignored.
+    probability = STAGE_PROBABILITY[stage]
     if stage in CLOSED_STAGES:
         close_date = dates.today().isoformat()
 
@@ -153,7 +152,10 @@ def update_deal(conn: Connection, deal_id: int, data: dict[str, Any]) -> dict:
     if stage_changed:
         assert new_stage is not None
         values.pop("probability", None)
-        values.pop("close_date", None)
+        # R5.4: only a move into Won or Lost forces today's date. A close date
+        # edited in the same patch survives an open-stage move.
+        if new_stage in CLOSED_STAGES:
+            values.pop("close_date", None)
         conn.execute(
             update(deals).where(deals.c.id == deal_id).values(stage=new_stage, position=0)
         )

@@ -116,7 +116,7 @@ export function Dashboard() {
         <Kpi
           label="Deals won"
           value={String(data.deals_won)}
-          caption={averageLabel(data)}
+          caption="In the last 12 months"
         />
         <Kpi
           label="Open pipeline"
@@ -126,7 +126,7 @@ export function Dashboard() {
         <Kpi
           label="Expected revenue"
           value={money(data.open_expected_cents)}
-          caption={closeRateLabel(data)}
+          caption="Weighted by probability"
         />
       </div>
 
@@ -205,6 +205,11 @@ export function Dashboard() {
                 <span className="value">{money(row.value_cents)}</span>
                 <span className="funnel-count">
                   {row.count} {row.count === 1 ? "deal" : "deals"}
+                </span>
+                <span className="funnel-expected" title="Expected revenue">
+                  {row.stage === "won" || row.stage === "lost"
+                    ? "—"
+                    : money(row.expected_cents)}
                 </span>
               </div>
             ))}
@@ -351,18 +356,7 @@ function FollowGroup({
   );
 }
 
-function averageLabel(data: DashboardData): string {
-  if (data.deals_won === 0) return "No deals won yet";
-  return `${money(Math.round(data.revenue_won_cents / data.deals_won))} avg per deal`;
-}
-
-function closeRateLabel(data: DashboardData): string {
-  if (data.open_pipeline_cents === 0) return "No open pipeline";
-  const rate = Math.round((data.open_expected_cents / data.open_pipeline_cents) * 100);
-  return `${rate}% weighted`;
-}
-
-function wonSummary(data: DashboardData): string {
+function wonSummary(data: { months: DashboardData["months"] }): string {
   const parts = data.months.map((month) => `${month.label} ${month.deals_won}`);
   return `Deals won per month: ${parts.join(", ")}.`;
 }

@@ -207,7 +207,11 @@ export function ContactDetail() {
             <p>{deleteError}</p>
             <ul>
               {blocking.map((deal) => (
-                <li key={deal.id}>{deal.name}</li>
+                <li key={deal.id}>
+                  <Link className="link" to={`/deals/${deal.id}`}>
+                    {deal.name}
+                  </Link>
+                </li>
               ))}
             </ul>
           </>

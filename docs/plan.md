@@ -212,7 +212,7 @@ Loading skeletons, empty states, no-match with clear-search, error toasts carryi
 Database and seed
 - schema creates all five tables, checks and indexes; `PRAGMA foreign_keys` is on
 - seed counts: 12 organizations, 26 contacts, 32 deals, 40 activities
-- seed spread: ~8 won in 12 months, 3 lost, 18 open, 3 open and late, 3 overdue follow-ups, 3 due within 7 days
+- seed spread: 8 won in 12 months, 3 lost, 21 open, 3 open and late, 3 overdue follow-ups, 3 due within 7 days
 - seeded dates are relative to the seed day (run with a frozen date and assert offsets)
 - positions are contiguous from 0 within every stage
 - `npm run seed` on an existing database replaces data and prints counts; a failure mid-seed leaves the old data intact

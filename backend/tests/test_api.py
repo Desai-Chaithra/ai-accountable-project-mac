@@ -41,11 +41,18 @@ def test_like_wildcards_are_escaped(client):
     assert client.get("/api/organizations", params={"q": "_"}).json()["total"] == 0
 
 
-def test_unknown_sort_falls_back_to_the_default(client):
-    body = client.get("/api/organizations", params={"sort": "notes;drop table"}).json()
-    assert [item["name"] for item in body["items"]] == sorted(
-        item["name"] for item in body["items"]
-    )
+def test_unknown_sort_is_rejected_with_422(client):
+    response = client.get("/api/organizations", params={"sort": "notes;drop table"})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "validation_error"
+    assert "sort" in response.json()["error"]["fields"]
+
+
+def test_search_only_matches_the_name_and_related_organization(client):
+    # R2.1: a record's name plus its related organization's name, nothing else.
+    assert client.get("/api/organizations", params={"q": "Healthcare"}).json()["total"] == 0
+    assert client.get("/api/organizations", params={"q": "northwind.example"}).json()["total"] == 0
+    assert client.get("/api/contacts", params={"q": "priya@northwind.example"}).json()["total"] == 0
 
 
 def test_organization_detail_lists_contacts_and_deals(client):

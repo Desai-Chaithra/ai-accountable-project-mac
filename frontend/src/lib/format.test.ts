@@ -11,6 +11,7 @@ import {
   relativeDay,
   shortDate,
   initials,
+  websiteHref,
 } from "./format";
 
 describe("money", () => {
@@ -71,11 +72,24 @@ describe("dates", () => {
 });
 
 describe("money input", () => {
-  it("round-trips cents", () => {
-    expect(centsToInput(12_000_000)).toBe("120000.00");
+  it("round-trips whole dollars", () => {
+    expect(centsToInput(12_000_000)).toBe("120000");
+    expect(centsToInput(120_050)).toBe("1201");
     expect(inputToCents("120000")).toBe(12_000_000);
-    expect(inputToCents("1,200.50")).toBe(120_050);
+    expect(inputToCents("1,200")).toBe(120_000);
     expect(inputToCents("")).toBe(0);
+  });
+});
+
+describe("websiteHref", () => {
+  it("links host-like websites and keeps existing schemes", () => {
+    expect(websiteHref("northwind.example")).toBe("https://northwind.example");
+    expect(websiteHref("https://example.com/path")).toBe("https://example.com/path");
+  });
+
+  it("leaves plain text alone", () => {
+    expect(websiteHref("not a url")).toBeNull();
+    expect(websiteHref("")).toBeNull();
   });
 });
 

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import type { TimelineEvent } from "../api/types";
 import { shortDate } from "../lib/format";
+import { EmptyState } from "../ui/EmptyState";
 
 const ICONS: Record<string, string> = { note: "✎", call: "☎", email: "✉", stage: "→" };
 
@@ -27,7 +28,7 @@ export function Timeline({
   const [menu, setMenu] = useState<number | null>(null);
 
   if (events.length === 0) {
-    return <p className="empty">{emptyTitle}</p>;
+    return <EmptyState title={emptyTitle} />;
   }
 
   return (

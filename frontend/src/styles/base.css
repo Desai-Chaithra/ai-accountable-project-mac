@@ -914,7 +914,7 @@ tr:focus-within .row-actions {
 
 .funnel-row {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) 74px 46px;
+  grid-template-columns: 88px minmax(0, 1fr) 74px 46px 82px;
   align-items: center;
   gap: 9px;
   font-size: 12px;
@@ -930,6 +930,13 @@ tr:focus-within .row-actions {
 .funnel-count {
   font-size: 10.5px;
   color: var(--muted);
+  text-align: right;
+}
+
+.funnel-expected {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink2);
   text-align: right;
 }
 
@@ -1191,6 +1198,13 @@ tr:focus-within .row-actions {
   font-family: var(--mono);
   font-size: 11.5px;
   font-weight: 600;
+}
+
+.deal-card .prob {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: auto;
 }
 
 .deal-card .due {

@@ -13,6 +13,7 @@ import { SearchField } from "../ui/SearchField";
 import { useToast } from "../ui/Toast";
 import { useDebounced } from "../lib/useDebounced";
 import { useTableState } from "../lib/tableParams";
+import { websiteHref } from "../lib/format";
 
 export function Organizations() {
   const navigate = useNavigate();
@@ -43,12 +44,7 @@ export function Organizations() {
         id: "name",
         header: "Name",
         sortable: true,
-        cell: (row) => (
-          <div>
-            <div className="cell-name">{row.name}</div>
-            {row.website ? <div className="cell-under">{row.website}</div> : null}
-          </div>
-        ),
+        cell: (row) => <div className="cell-name">{row.name}</div>,
       },
       {
         id: "industry",
@@ -67,6 +63,27 @@ export function Organizations() {
         header: "Deals",
         align: "right",
         cell: (row) => <span className="mono">{row.deal_count}</span>,
+      },
+      {
+        id: "website",
+        header: "Website",
+        cell: (row) => {
+          if (!row.website) return <span className="muted">—</span>;
+          const href = websiteHref(row.website);
+          return href ? (
+            <a
+              className="link"
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(event) => event.stopPropagation()}
+            >
+              {row.website}
+            </a>
+          ) : (
+            row.website
+          );
+        },
       },
       {
         id: "actions",

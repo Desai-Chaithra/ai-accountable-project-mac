@@ -70,7 +70,7 @@ export function useTableState(defaults: Defaults = {}) {
   const clear = useCallback(() => {
     setParams((current) => {
       const next = new URLSearchParams(current);
-      next.delete("q");
+      for (const key of ["q", "status", "stage"]) next.delete(key);
       return next;
     }, { replace: true });
   }, [setParams]);

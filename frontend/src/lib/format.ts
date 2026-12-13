@@ -93,9 +93,17 @@ export function initials(name: string): string {
     .join("");
 }
 
-/** `1200000` cents → `12,000.00` for the money input. */
+/** `1200000` cents → `12000` for the whole-dollar money input. */
 export function centsToInput(cents: number): string {
-  return (cents / 100).toFixed(2);
+  return String(Math.round(cents / 100));
+}
+
+/** A website is linkable when it looks like a host; add a scheme if missing. */
+export function websiteHref(website: string): string | null {
+  const value = website.trim();
+  if (!value || /\s/.test(value)) return null;
+  if (/^https?:\/\//i.test(value)) return value;
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(value) ? `https://${value}` : null;
 }
 
 export function inputToCents(value: string): number {

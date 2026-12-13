@@ -9,6 +9,7 @@ from app.seed import STAGE_ORDER
 from app.tables import (
     activities,
     contacts,
+    deal_stage_changes,
     deals,
     organizations,
 )
@@ -93,6 +94,24 @@ def test_three_open_deals_are_late(seeded):
         deals.c.stage.not_in(["won", "lost"]),
     )
     assert len(late) == 3
+
+
+def test_lost_deals_never_pass_through_won(seeded):
+    lost_ids = {
+        row.id for row in rows(deals, deals.c.stage == "lost")
+    }
+    history = rows(
+        deal_stage_changes,
+        deal_stage_changes.c.deal_id.in_(lost_ids),
+        order_by=deal_stage_changes.c.id,
+    )
+    assert history
+    assert all(change.to_stage != "won" for change in history)
+    assert all(change.from_stage != "won" for change in history)
+    for deal_id in lost_ids:
+        final = [c for c in history if c.deal_id == deal_id][-1]
+        assert final.to_stage == "lost"
+        assert final.from_stage == "negotiation"
 
 
 def test_positions_are_contiguous_per_stage(seeded):

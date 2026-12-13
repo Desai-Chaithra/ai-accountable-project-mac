@@ -317,6 +317,7 @@ function CardBody({ deal }: { deal: Deal }) {
         <span className="money">
           <Money cents={deal.value_cents} />
         </span>
+        <span className="prob">{deal.probability}%</span>
         <span className={deal.late ? "due late" : "due"}>
           {shortDate(deal.close_date)}
           {deal.late ? <LateBadge /> : null}

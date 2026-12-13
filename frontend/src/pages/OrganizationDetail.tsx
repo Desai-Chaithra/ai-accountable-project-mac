@@ -15,7 +15,7 @@ import { StageChip } from "../ui/StageChip";
 import { StatusChip } from "../ui/StatusChip";
 import { Money } from "../ui/Money";
 import { useToast } from "../ui/Toast";
-import { longDate } from "../lib/format";
+import { longDate, websiteHref } from "../lib/format";
 
 export function OrganizationDetail() {
   const { id } = useParams();
@@ -158,7 +158,24 @@ export function OrganizationDetail() {
         <Panel title="Details">
           <dl className="def-list">
             <dt>Website</dt>
-            <dd>{organization.website ?? <span className="muted">—</span>}</dd>
+            <dd>
+              {organization.website ? (
+                websiteHref(organization.website) ? (
+                  <a
+                    className="link"
+                    href={websiteHref(organization.website)!}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {organization.website}
+                  </a>
+                ) : (
+                  organization.website
+                )
+              ) : (
+                <span className="muted">—</span>
+              )}
+            </dd>
             <dt>Industry</dt>
             <dd>{organization.industry ?? <span className="muted">—</span>}</dd>
             <dt>Contacts</dt>

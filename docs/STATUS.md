@@ -61,15 +61,50 @@ different SQLite file (`.env.example` shows the shape); tests always use their o
 
 `npm test` runs all three layers and fails if any layer fails.
 
-- **73 API tests** (pytest): schema and seed, stage and move rules, derived figures,
+- **79 API tests** (pytest): schema and seed, stage and move rules, derived figures,
   search/sort/delete rules, errors and validation, timeline ordering and follow-ups.
-- **54 unit tests** (Vitest): money and date formatting, Zod rules, table URL state, chip and
+- **56 unit tests** (Vitest): money and date formatting, Zod rules, table URL state, chip and
   badge tones, timeline rendering and the board move/rollback reduction.
 - **43 end-to-end tests** (Playwright, installed Chrome, freshly seeded test database):
   startup on every screen, Organizations, Contacts, Deals, Activities, Pipeline, Dashboard,
   reset, accessibility and the 1024px layout.
 
-Latest run: all 170 tests green. `npm run lint` is clean.
+Latest run: all 178 tests green. `npm run lint` is clean.
+
+## Review fixes (mvp)
+
+The `mvp` review against `main` found these issues. All are fixed and covered by tests.
+
+**Behaviour and rules**
+
+- Unknown `sort` values now return the documented 422 instead of silently falling back.
+- R5.2 organization auto-fill only fires when the deal has no organization or still points at
+  the previous contact's company; a manual choice or clear is preserved.
+- Changing stage and editing the close date in one save keeps the new date; only a move into
+  Won or Lost forces today (R5.4).
+- Creating a deal takes the stage's probability and ignores a typed value (R5.3).
+- Seeded Lost deals no longer pass through Won; their history is New → … → Negotiation → Lost.
+- Contact search uses the record name and organization name only, and organization search uses
+  the name only (R2.1).
+- Saving a contact with no organization is rejected until one is chosen (R4.6).
+- The move endpoint returns the two affected columns' new totals (spec §3.5).
+
+**UI and content**
+
+- Pipeline cards show probability (R7.2).
+- Contacts columns are name (job title beneath), organization link, status, email and phone
+  (R4.2/§3.7).
+- Organizations have a website column, and website values that look like URLs render as links
+  in the table and on the detail page (R3.2/§3.3).
+- The dashboard funnel shows expected revenue for each open stage (R8.5).
+- The contact-in-use dialog lists blocking deals as links (R4.5).
+- Clear search also clears the status filter, and the timeline empty state is the designed one.
+- Money input and validation use whole dollars only (decision 9).
+- Dashboard captions no longer compute figures in the browser (R8.8).
+
+**Docs**
+
+- `docs/spec.md` and `docs/plan.md` now agree with the seed: 8 won + 3 lost + 21 open = 32.
 
 ## Acceptance checklist
 

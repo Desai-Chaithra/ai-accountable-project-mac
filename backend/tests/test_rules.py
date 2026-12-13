@@ -57,6 +57,11 @@ def test_create_deal_lands_at_the_top_of_its_column(client):
     assert [card["position"] for card in column["cards"]] == list(range(column["count"]))
 
 
+def test_create_ignores_a_typed_probability_and_uses_the_stage_default(client):
+    created = client.post("/api/deals", json=new_deal(probability=60)).json()
+    assert created["probability"] == 25
+
+
 def test_create_writes_one_creation_entry(client):
     created = client.post("/api/deals", json=new_deal()).json()
     history = changes(created["id"])
@@ -144,6 +149,24 @@ def test_moving_out_of_won_keeps_the_close_date(client):
     assert deal_row(13).probability == 75
 
 
+def test_a_close_date_edited_with_an_open_stage_change_is_kept(client):
+    response = client.patch(
+        "/api/deals/12",
+        json={"stage": "proposal", "close_date": "2027-05-01"},
+    )
+    assert response.status_code == 200
+    assert response.json()["stage"] == "proposal"
+    assert response.json()["close_date"] == "2027-05-01"
+
+
+def test_moving_to_won_still_forces_today_even_with_a_close_date(client):
+    response = client.patch(
+        "/api/deals/12",
+        json={"stage": "won", "close_date": "2027-05-01"},
+    )
+    assert response.json()["close_date"] == "2026-12-10"
+
+
 def test_editing_unknown_deal_is_404(client):
     response = client.patch("/api/deals/999", json={"name": "Nothing"})
     assert response.status_code == 404
@@ -152,25 +175,32 @@ def test_editing_unknown_deal_is_404(client):
 # ----------------------------------------------------------------------- moving
 
 
-def test_move_between_columns_changes_stage_position_and_totals(client):
-    before = client.get("/api/pipeline").json()["totals"]
+def test_move_between_columns_changes_stage_position_and_both_column_totals(client):
+    before = {
+        column["stage"]: column for column in client.get("/api/pipeline").json()["columns"]
+    }
     response = client.patch("/api/deals/12/move", json={"stage": "proposal", "index": 1})
     assert response.status_code == 200
     body = response.json()
     assert body["deal"]["stage"] == "proposal"
     assert body["deal"]["probability"] == 50
     assert body["deal"]["position"] == 1
-    assert body["totals"]["open_pipeline_cents"] == before["open_pipeline_cents"]
+    assert body["totals"]["from"]["count"] == before["qualified"]["count"] - 1
+    assert body["totals"]["to"]["count"] == before["proposal"]["count"] + 1
+    assert body["totals"]["from"]["value_cents"] == before["qualified"]["value_cents"] - 7200000
+    assert body["totals"]["to"]["value_cents"] == before["proposal"]["value_cents"] + 7200000
 
 
-def test_move_to_won_drops_out_of_open_totals(client):
-    before = client.get("/api/pipeline").json()["totals"]
+def test_move_to_won_returns_both_column_totals(client):
+    before = {
+        column["stage"]: column for column in client.get("/api/pipeline").json()["columns"]
+    }
     moved = client.patch("/api/deals/12/move", json={"stage": "won", "index": 0}).json()
     assert moved["deal"]["close_date"] == "2026-12-10"
-    assert moved["totals"]["open_pipeline_cents"] == (
-        before["open_pipeline_cents"] - 7200000
-    )
-    assert moved["totals"]["open_count"] == before["open_count"] - 1
+    assert moved["totals"]["from"]["count"] == before["qualified"]["count"] - 1
+    assert moved["totals"]["to"]["count"] == before["won"]["count"] + 1
+    assert moved["totals"]["to"]["value_cents"] == before["won"]["value_cents"] + 7200000
+    assert moved["totals"]["to"]["expected_cents"] == 0
 
 
 def test_move_within_a_column_reorders_without_a_stage_entry(client):
@@ -376,6 +406,17 @@ def test_contact_requires_an_organization(client):
     response = client.post("/api/contacts", json={"name": "Test Person"})
     assert response.status_code == 422
     assert response.json()["error"]["fields"]["organization_id"]
+
+
+def test_saving_a_contact_without_an_organization_is_rejected(client):
+    # Contact 25 has no organization (seeded "No organization" state).
+    response = client.patch("/api/contacts/25", json={"name": "Theo Martin Jr"})
+    assert response.status_code == 422
+    assert "organization_id" in response.json()["error"]["fields"]
+
+    fixed = client.patch("/api/contacts/25", json={"organization_id": 1})
+    assert fixed.status_code == 200
+    assert fixed.json()["organization_id"] == 1
 
 
 def test_probability_bounds(client):

@@ -81,9 +81,10 @@ describe("dealSchema", () => {
     expect(result.error?.issues[0].message).toBe("Choose a main contact.");
   });
 
-  it("rejects a negative value", () => {
-    const result = dealSchema.safeParse({ ...deal, value: "-1" });
-    expect(result.success).toBe(false);
+  it("rejects a negative or fractional value", () => {
+    expect(dealSchema.safeParse({ ...deal, value: "-1" }).success).toBe(false);
+    expect(dealSchema.safeParse({ ...deal, value: "1200.50" }).success).toBe(false);
+    expect(dealSchema.safeParse({ ...deal, value: "1200" }).success).toBe(true);
   });
 
   it("rejects a probability above 100 and accepts blank", () => {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { ApiError } from "../api/client";
 import { useContacts, useDeleteContact } from "../api/queries";
@@ -59,7 +59,7 @@ export function Contacts() {
         cell: (row) => (
           <div>
             <div className="cell-name">{row.name}</div>
-            {row.email ? <div className="cell-under">{row.email}</div> : null}
+            <div className="cell-under">{row.job_title ?? "No job title"}</div>
           </div>
         ),
       },
@@ -67,18 +67,33 @@ export function Contacts() {
         id: "organization",
         header: "Organization",
         cell: (row) =>
-          row.organization_name ?? <span className="muted">No organization</span>,
-      },
-      {
-        id: "job_title",
-        header: "Job title",
-        cell: (row) => row.job_title ?? <span className="muted">—</span>,
+          row.organization_id ? (
+            <Link
+              className="link"
+              to={`/organizations/${row.organization_id}`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              {row.organization_name}
+            </Link>
+          ) : (
+            <span className="muted">No organization</span>
+          ),
       },
       {
         id: "status",
         header: "Status",
         sortable: true,
         cell: (row) => <StatusChip status={row.status} />,
+      },
+      {
+        id: "email",
+        header: "Email",
+        cell: (row) => row.email ?? <span className="muted">—</span>,
+      },
+      {
+        id: "phone",
+        header: "Phone",
+        cell: (row) => row.phone ?? <span className="muted">—</span>,
       },
       {
         id: "actions",
@@ -219,7 +234,11 @@ export function Contacts() {
             <p>{deleteError}</p>
             <ul>
               {blocking.map((deal) => (
-                <li key={deal.id}>{deal.name}</li>
+                <li key={deal.id}>
+                  <Link className="link" to={`/deals/${deal.id}`}>
+                    {deal.name}
+                  </Link>
+                </li>
               ))}
             </ul>
           </>

@@ -54,7 +54,7 @@ def list_contacts(
     statement = contact_select()
     statement = search.apply_search(
         statement,
-        [contacts.c.name, contacts.c.email, org_alias.c.name],
+        [contacts.c.name, org_alias.c.name],
         q,
     )
     if status in ("lead", "qualified", "customer"):
@@ -122,11 +122,14 @@ def update_contact(
     payload: ContactPatch,
     connection: Connection = Depends(get_connection),
 ) -> dict:
-    if get_contact(connection, contact_id) is None:
+    existing = get_contact(connection, contact_id)
+    if existing is None:
         raise errors.not_found("Contact")
     values = payload.model_dump(exclude_unset=True)
-    if "organization_id" in values:
-        _require_organization(connection, values["organization_id"])
+    # R4.6: a contact saved without an organization is not allowed, even when
+    # the patch only edits other fields.
+    resulting_org = values.get("organization_id", existing.organization_id)
+    _require_organization(connection, resulting_org)
     if values:
         values["updated_at"] = dates.now_stamp()
         connection.execute(

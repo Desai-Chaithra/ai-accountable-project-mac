@@ -819,7 +819,10 @@
           },
           "totals": {
             "additionalProperties": {
-              "type": "integer"
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
             },
             "title": "Totals",
             "type": "object"

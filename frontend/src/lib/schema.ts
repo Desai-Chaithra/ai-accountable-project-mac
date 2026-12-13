@@ -53,13 +53,10 @@ export const dealSchema = z.object({
   organization_id: z.string().optional(),
   main_contact_id: required("Choose a main contact."),
   stage: z.enum(["new", "qualified", "proposal", "negotiation", "won", "lost"]),
-  value: required("Enter a value.")
-    .refine((value) => /^\d*\.?\d*$/.test(value.replace(/,/g, "")), {
-      message: "Use a number, like 12000.",
-    })
-    .refine((value) => parseFloat(value.replace(/,/g, "")) >= 0, {
-      message: "Enter a value of zero or more.",
-    }),
+  value: required("Enter a value.").refine(
+    (value) => /^\d+$/.test(value.replace(/,/g, "")),
+    { message: "Use whole dollars, like 12000." },
+  ),
   probability: probabilityText,
   close_date: required("Choose a close date."),
 });

@@ -41,11 +41,11 @@ test("dragging a card across columns changes stage and probability, and survives
   await dragTo(page, source, proposal!.x + proposal!.width / 2, proposal!.y + proposal!.height - 30);
   await saved;
 
-  await expect(
-    page.getByRole("region", { name: "Proposal column" }).getByRole("button", {
-      name: "Deal CRM extension",
-    }),
-  ).toBeVisible();
+  const movedCard = page.getByRole("region", { name: "Proposal column" }).getByRole("button", {
+    name: "Deal CRM extension",
+  });
+  await expect(movedCard).toBeVisible();
+  await expect(movedCard.locator(".prob")).toHaveText("50%");
 
   await page.reload();
   await expect(
