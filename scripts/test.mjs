@@ -58,7 +58,16 @@ const quickChecks = [
   {
     name: "Backend",
     command: "uv",
-    args: ["run", "--no-sync", "pytest", "-q", `--junit-xml=${report("backend.xml")}`],
+    args: [
+      "run",
+      "--no-sync",
+      "pytest",
+      "-q",
+      "--cov=accountable",
+      "--cov-report=term-missing",
+      "--cov-fail-under=80",
+      `--junit-xml=${report("backend.xml")}`,
+    ],
     read: () => readPytest(text("backend.xml")),
   },
   {
@@ -69,6 +78,7 @@ const quickChecks = [
       "run",
       "--root",
       "frontend",
+      "--coverage",
       "--reporter=default",
       "--reporter=json",
       `--outputFile.json=${report("frontend.json")}`,
@@ -119,11 +129,18 @@ function run(layer) {
 
 const finished = await Promise.all(quickChecks.map(run));
 
-console.log(`\nEnd-to-end tests, on ${workers} ${workers === 1 ? "worker" : "workers"}\n`);
-finished.push(await run(browserLayer("End-to-end", "main", workers)));
+// check:quick uses this to skip the browser layers and still run every unit check.
+const skipEndToEnd = process.env.ACCOUNTABLE_SKIP_E2E === "1";
 
-console.log("\nSpeed tests, on their own\n");
-finished.push(await run(browserLayer("Speed", "speed", 1)));
+if (!skipEndToEnd) {
+  console.log(`\nEnd-to-end tests, on ${workers} ${workers === 1 ? "worker" : "workers"}\n`);
+  finished.push(await run(browserLayer("End-to-end", "main", workers)));
+
+  console.log("\nSpeed tests, on their own\n");
+  finished.push(await run(browserLayer("Speed", "speed", 1)));
+} else {
+  console.log("\nSkipping the end-to-end and speed tests.\n");
+}
 
 rmSync(folder, { recursive: true, force: true });
 

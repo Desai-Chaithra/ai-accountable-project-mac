@@ -98,6 +98,49 @@ function dropPoint(slots: Slot[], y: number): { beforeId: number | null; place: 
   return { beforeId: slots[low]?.id ?? null, place: low };
 }
 
+function isHorizontal(code: string) {
+  return code === "ArrowLeft" || code === "ArrowRight";
+}
+
+function isVertical(code: string) {
+  return code === "ArrowUp" || code === "ArrowDown";
+}
+
+function horizontalStep(code: string, { x, y }: { x: number; y: number }, width: number) {
+  const across = width + CARD_GAP;
+  return { x: x + (code === "ArrowRight" ? across : -across), y };
+}
+
+function nextDealId(column: Deal[], dealId: number) {
+  return column[column.findIndex((deal) => deal.id === dealId) + 1]?.id ?? null;
+}
+
+/** The column the key press is stepping in, its measured places, and the place to move to. */
+function placeForStep(
+  code: string,
+  dealId: number,
+  columns: Record<Stage, Deal[]>,
+  drop: Drop | null,
+  cachedSlots: Map<Stage, Slot[]>,
+  lists: Map<Stage, HTMLDivElement>,
+) {
+  const start = STAGES.find((stage) => columns[stage].some((deal) => deal.id === dealId));
+  const stage = drop?.stage ?? start;
+  const list = stage ? lists.get(stage) : undefined;
+  if (!stage || !list) return {};
+
+  let measured = cachedSlots.get(stage);
+  if (!measured) {
+    measured = measureColumn(list, dealId);
+    cachedSlots.set(stage, measured);
+  }
+
+  const beforeId = drop ? drop.beforeId : nextDealId(columns[stage], dealId);
+  const place = beforeId === null ? measured.length : measured.findIndex((slot) => slot.id === beforeId);
+  const target = Math.max(0, Math.min(measured.length, place + (code === "ArrowDown" ? 1 : -1)));
+  return { list, measured, target };
+}
+
 type ColumnsProps = {
   columns: Record<Stage, Deal[]>;
   today: string;
@@ -130,7 +173,11 @@ function Columns({
   const [armedId, setArmedId] = useState<number | null>(null);
   const { listeners, setNodeRef } = useDraggable({ id: armedId ?? NO_DEAL, disabled: armedId === null });
   const listenersRef = useRef(listeners);
-  listenersRef.current = listeners;
+  // Layout, not passive, so the listeners are ready as soon as arm() flushes the
+  // new draggable and the same event goes on to start the drag.
+  useLayoutEffect(() => {
+    listenersRef.current = listeners;
+  }, [listeners]);
 
   function arm(target: EventTarget): boolean {
     const card = (target as HTMLElement).closest<HTMLElement>("[data-deal-id]");
@@ -150,6 +197,9 @@ function Columns({
 
   return (
     <div
+      role="grid"
+      aria-label="Deal board"
+      tabIndex={0}
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
       data-dragging={draggingId !== null}
@@ -198,7 +248,9 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
   }, []);
 
   const columnsRef = useRef(columns);
-  columnsRef.current = columns;
+  useLayoutEffect(() => {
+    columnsRef.current = columns;
+  }, [columns]);
 
   /**
    * Up and down step between the places in a column, rather than by a fixed
@@ -208,40 +260,26 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
   const stepByPlace = useCallback<KeyboardCoordinateGetter>((event, { active, currentCoordinates, context }) => {
     const { collisionRect } = context;
     if (!collisionRect) return undefined;
-    const { x, y } = currentCoordinates;
-
-    if (event.code === "ArrowLeft" || event.code === "ArrowRight") {
+    if (isHorizontal(event.code)) {
       event.preventDefault();
-      const across = collisionRect.width + CARD_GAP;
-      return { x: x + (event.code === "ArrowRight" ? across : -across), y };
+      return horizontalStep(event.code, currentCoordinates, collisionRect.width);
     }
-    if (event.code !== "ArrowUp" && event.code !== "ArrowDown") return undefined;
+    if (!isVertical(event.code)) return undefined;
     event.preventDefault();
 
-    const dealId = active as number;
-    const start = STAGES.find((stage) => columnsRef.current[stage].some((deal) => deal.id === dealId));
-    const stage = dropRef.current?.stage ?? start;
-    const list = stage ? lists.current.get(stage) : undefined;
-    if (!stage || !list) return undefined;
-
-    let measured = slots.current.get(stage);
-    if (!measured) {
-      measured = measureColumn(list, dealId);
-      slots.current.set(stage, measured);
-    }
-
-    const current = dropRef.current;
-    const nextId = () => {
-      const column = columnsRef.current[stage];
-      return column[column.findIndex((deal) => deal.id === dealId) + 1]?.id ?? null;
-    };
-    const beforeId = current ? current.beforeId : nextId();
-    const place = beforeId === null ? measured.length : measured.findIndex((slot) => slot.id === beforeId);
-    const target = Math.max(0, Math.min(measured.length, place + (event.code === "ArrowDown" ? 1 : -1)));
+    const { list, measured, target } = placeForStep(
+      event.code,
+      active as number,
+      columnsRef.current,
+      dropRef.current,
+      slots.current,
+      lists.current,
+    );
+    if (!list || !measured) return undefined;
 
     const middle = collisionRect.top + collisionRect.height / 2;
     const now = middle - list.getBoundingClientRect().top + list.scrollTop;
-    return { x, y: y + heightOfPlace(measured, target) - now };
+    return { x: currentCoordinates.x, y: currentCoordinates.y + heightOfPlace(measured, target) - now };
   }, []);
 
   const sensors = useSensors(
@@ -254,12 +292,12 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
     }),
   );
 
-  function setDropState(next: Drop | null) {
+  const setDropState = useCallback((next: Drop | null) => {
     const current = dropRef.current;
     if (current?.stage === next?.stage && current?.beforeId === next?.beforeId) return;
     dropRef.current = next;
     setDrop(next);
-  }
+  }, []);
 
   function handleDragStart({ active }: DragStartEvent) {
     settle();
@@ -299,6 +337,13 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
     finish();
   }
 
+  // The effect below runs only when the deals change, but settle() is rebuilt each
+  // render, so hold the newest one for it to call.
+  const latestSettle = useRef(settle);
+  useLayoutEffect(() => {
+    latestSettle.current = settle;
+  });
+
   function handleDragEnd(event: DragEndEvent) {
     // Worked out again here, because a quick flick can end before the last move
     // has been reported.
@@ -318,7 +363,7 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
     setLandedId(dealId);
   }
 
-  useLayoutEffect(settle, [deals]);
+  useLayoutEffect(() => latestSettle.current(), [deals]);
 
   useEffect(() => {
     if (landedId === null) return;
@@ -339,7 +384,8 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
       onDragCancel={finish}
     >
       <p id="board-instructions" className="sr-only">
-        Press Space to pick up a deal, use the arrow keys to move it, and press Space to drop it. Press Enter to open it.
+        Press Space to pick up a deal, use the arrow keys to move it, and press Space to drop it. Press Enter to open
+        it.
       </p>
       <Columns
         columns={columns}
@@ -353,9 +399,7 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
         onAdd={onAdd}
         listRef={listRef}
       />
-      <DragOverlay dropAnimation={null}>
-        {activeDeal && <DealCardLifted deal={activeDeal} today={today} />}
-      </DragOverlay>
+      <DragOverlay dropAnimation={null}>{activeDeal && <DealCardLifted deal={activeDeal} today={today} />}</DragOverlay>
     </DndContext>
   );
 }

@@ -1,3 +1,5 @@
+from typing import cast
+
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import delete, func, insert, select, update
 
@@ -19,14 +21,14 @@ def _get(conn, contact_id: int):
     return row
 
 
-def _detail(conn, contact_id: int) -> dict:
+def _detail(conn, contact_id: int) -> schemas.ContactDetail:
     row = _get(conn, contact_id)
     linked_deals = conn.execute(
         select(deals.c.id, deals.c.name, deals.c.stage, deals.c.value, deals.c.close_date)
         .where(deals.c.main_contact_id == contact_id)
         .order_by(deals.c.close_date.desc())
     ).all()
-    return {**row._mapping, "deals": [item._mapping for item in linked_deals]}
+    return cast(schemas.ContactDetail, {**row._mapping, "deals": [item._mapping for item in linked_deals]})
 
 
 def _check_organization(conn, organization_id: int) -> None:
@@ -40,14 +42,14 @@ def list_contacts() -> list[schemas.ContactRow]:
     with db.reading() as conn:
         last = timeline.last_by_contact(conn)
         rows = conn.execute(_with_organization.order_by(contacts.c.name)).all()
-    return [{**row._mapping, "last_activity": last.get(row.id)} for row in rows]
+    return cast(list[schemas.ContactRow], [{**row._mapping, "last_activity": last.get(row.id)} for row in rows])
 
 
 @router.post("", status_code=201)
 def add_contact(body: schemas.ContactCreate) -> schemas.ContactDetail:
     with db.writing() as conn:
         _check_organization(conn, body.organization_id)
-        new_id = conn.execute(insert(contacts).values(**body.model_dump())).inserted_primary_key[0]
+        new_id = db.inserted_id(conn.execute(insert(contacts).values(**body.model_dump())))
         return _detail(conn, new_id)
 
 
@@ -84,12 +86,19 @@ def delete_contact(contact_id: schemas.PathId) -> None:
 def contact_impact(contact_id: schemas.PathId) -> schemas.ContactImpact:
     with db.reading() as conn:
         _get(conn, contact_id)
-        return {
-            "deals": conn.scalar(select(func.count()).select_from(deals).where(deals.c.main_contact_id == contact_id)),
-            "activities": conn.scalar(
-                select(func.count()).select_from(activities).where(activities.c.contact_id == contact_id)
-            ),
-        }
+        return cast(
+            schemas.ContactImpact,
+            {
+                "deals": conn.scalar(
+                    select(func.count()).select_from(deals).where(deals.c.main_contact_id == contact_id)
+                )
+                or 0,
+                "activities": conn.scalar(
+                    select(func.count()).select_from(activities).where(activities.c.contact_id == contact_id)
+                )
+                or 0,
+            },
+        )
 
 
 @router.get("/{contact_id}/timeline")
@@ -100,4 +109,4 @@ def contact_timeline(
 ) -> schemas.Timeline:
     with db.reading() as conn:
         _get(conn, contact_id)
-        return timeline.for_contact(conn, contact_id, limit, offset)
+        return cast(schemas.Timeline, timeline.for_contact(conn, contact_id, limit, offset))

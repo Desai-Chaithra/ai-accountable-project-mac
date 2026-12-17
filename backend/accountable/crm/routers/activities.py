@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import cast
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import delete, insert, select, update
@@ -28,8 +29,8 @@ def add_activity(body: schemas.ActivityCreate, now: datetime = Depends(db.utc_no
             chosen = values[field]
             if chosen is not None and conn.scalar(select(table.c.id).where(table.c.id == chosen)) is None:
                 raise schemas.FieldError({field: "That record no longer exists"})
-        new_id = conn.execute(insert(activities).values(**values)).inserted_primary_key[0]
-        return _get(conn, new_id)._mapping
+        new_id = db.inserted_id(conn.execute(insert(activities).values(**values)))
+        return cast(schemas.Activity, _get(conn, new_id)._mapping)
 
 
 @router.patch("/{activity_id}")
@@ -39,7 +40,7 @@ def edit_activity(activity_id: schemas.PathId, body: schemas.ActivityUpdate) -> 
         _get(conn, activity_id)
         if fields:
             conn.execute(update(activities).where(activities.c.id == activity_id).values(**fields))
-        return _get(conn, activity_id)._mapping
+        return cast(schemas.Activity, _get(conn, activity_id)._mapping)
 
 
 @router.delete("/{activity_id}", status_code=204)

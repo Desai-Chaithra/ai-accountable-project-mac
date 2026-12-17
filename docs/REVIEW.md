@@ -10,6 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches the spec and plan:** the change does what `docs/spec.md` and the current change's `intent.md` and `plan.md` say, with nothing missing and nothing extra.
 - **Undocumented code:** anything the code does that `docs/spec.md` doesn't describe is a finding. Describe it in the spec or take it out of the product.
+- **Standards:** the change follows the coding guidelines in `docs/STANDARDS.md`.
 
 ## Important
 
