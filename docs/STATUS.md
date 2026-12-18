@@ -147,6 +147,12 @@ Everything lives in one file, `data/accountable.db`. Copy that file somewhere sa
 
 Accountable has only been run on a Mac. It's built to work the same on Windows and Linux, but nobody has tried it there yet. Safari and Firefox may work, but only Chrome is checked.
 
+## Commit and agent hooks
+
+`lefthook.yml` runs a pre-commit hook that formats staged frontend and backend files and re-stages them, then runs ESLint, Ruff, TypeScript, ty and gitleaks. It skips the tests. Run `npx lefthook install` after a fresh checkout to install the git hook.
+
+OpenCode plugins in `.opencode/plugins/` run `npm run check:quick` when a turn goes idle and send a failure back once for the agent to fix, and block agent edits to `.env` and other local `.env.*` files while leaving `.env.example` editable.
+
 ## Running the tests
 
 `npm test` runs the type check and every test: backend, frontend and end-to-end. It takes about two minutes on a 10-core Mac, and ends with a short summary. It keeps going if one part fails, names what failed at the end, and exits with an error. A leftover `.only` in a test also counts as a failure, because it would quietly skip other tests. It uses its own temporary databases, so it never touches your data.
