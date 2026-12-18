@@ -109,3 +109,5 @@ I'd love to see what you build! Please share it with a pull request to `communit
 **Day 4 optional extra: Claude Code Projects.** Use Claude Code Projects to build Accountable Support, a ticket system for the support team behind Accountable. Every step is in its template repo: [ed-donner/accountable-support](https://github.com/ed-donner/accountable-support).
 
 **Day 5: Capstone.** Build an AI Copilot into your own version of Accountable: a panel where you ask about your CRM and books in plain English and have it make changes for you. You take it through the six stages from one intent, then deploy it to Render. Its model comes from OpenRouter, which offers free models. Every prompt is in [course/instructions/week2day5.md](course/instructions/week2day5.md). Then your assignment: an import from Salesforce, Pipedrive or another CRM of your choice. My build: `git checkout week2day5-end`, then `npm run seed` and `npm run dev`.
+#   a i - a c c o u n t a b l e - p r o j e c t - m a c  
+ 
