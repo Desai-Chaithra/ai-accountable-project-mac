@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, type UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -41,34 +41,97 @@ type Props = {
   onSaved?: (saved: ContactDetail) => void;
 };
 
+function contactDefaults(
+  record: Contact | undefined,
+  defaultName: string | undefined,
+  defaultOrganizationId: number | null | undefined,
+): Values {
+  return {
+    name: record?.name ?? defaultName ?? "",
+    organization_id: record ? record.organization_id : (defaultOrganizationId ?? null),
+    email: record?.email ?? "",
+    phone: record?.phone ?? "",
+    job_title: record?.job_title ?? "",
+    status: record?.status ?? "lead",
+  };
+}
+
+function ContactOrganizationField({
+  form,
+  options,
+  record,
+  onAdd,
+}: {
+  form: UseFormReturn<Values>;
+  options: { id: number; name: string; hint?: string | null }[];
+  record?: Contact;
+  onAdd: (name: string) => void;
+}) {
+  const blankAllowed = record !== undefined && record.organization_id === null;
+  const errors = form.formState.errors;
+  return (
+    <Field label="Organization" htmlFor="contact-organization" error={errors.organization_id?.message}>
+      <Controller
+        control={form.control}
+        name="organization_id"
+        render={({ field }) => (
+          <RecordPicker
+            id="contact-organization"
+            label="Organization"
+            noun="organization"
+            value={field.value}
+            options={options}
+            placeholder={blankAllowed ? "None" : "Choose an organization"}
+            invalid={!!errors.organization_id}
+            onChange={(id) => {
+              field.onChange(id);
+              form.clearErrors("organization_id");
+            }}
+            onAdd={onAdd}
+          />
+        )}
+      />
+    </Field>
+  );
+}
+
+function ContactDetails({ form }: { form: UseFormReturn<Values> }) {
+  const errors = form.formState.errors;
+  return (
+    <div className="grid grid-cols-2 gap-3.5">
+      <Field label="Email" htmlFor="contact-email" error={errors.email?.message}>
+        <input id="contact-email" className="input" aria-invalid={!!errors.email} {...form.register("email")} />
+      </Field>
+      <Field label="Phone" htmlFor="contact-phone" error={errors.phone?.message}>
+        <input id="contact-phone" className="input" {...form.register("phone")} />
+      </Field>
+      <Field label="Job title" htmlFor="contact-job-title" error={errors.job_title?.message}>
+        <input id="contact-job-title" className="input" {...form.register("job_title")} />
+      </Field>
+      <Field label="Status" htmlFor="contact-status" error={errors.status?.message}>
+        <select id="contact-status" className="input" {...form.register("status")}>
+          {STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {capitalize(status)}
+            </option>
+          ))}
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 export function ContactForm({ record, defaultName, defaultOrganizationId, onClose, onSaved }: Props) {
   const organizations = useOrganizations();
   useCloseIfUnreadable([organizations], onClose);
   const save = useSaveContact(record?.id);
   const [addingOrganization, setAddingOrganization] = useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    setError,
-    getValues,
-    setValue,
-    clearErrors,
-    formState: { errors },
-  } = useForm<Values>({
+  const form = useForm<Values>({
     resolver: zodResolver(contactSchema(record)),
-    defaultValues: {
-      name: record?.name ?? defaultName ?? "",
-      organization_id: record ? record.organization_id : (defaultOrganizationId ?? null),
-      email: record?.email ?? "",
-      phone: record?.phone ?? "",
-      job_title: record?.job_title ?? "",
-      status: record?.status ?? "lead",
-    },
+    defaultValues: contactDefaults(record, defaultName, defaultOrganizationId),
   });
 
-  const organizationBlankAllowed = record !== undefined && record.organization_id === null;
   const organizationOptions = organizations.data;
 
   // Until the list arrives, its picker would look like an empty list.
@@ -88,7 +151,7 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
       onSaved?.(saved);
       onClose();
     } catch (error) {
-      showSaveError(error, { setError, getValues });
+      showSaveError(error, { setError: form.setError, getValues: form.getValues });
     }
   }
 
@@ -98,60 +161,30 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
       submitLabel="Save contact"
       pending={save.isPending}
       onClose={onClose}
-      onSubmit={handleSubmit(submit)}
+      onSubmit={form.handleSubmit(submit)}
     >
-      <Field label="Name" htmlFor="contact-name" error={errors.name?.message}>
-        <input id="contact-name" className="input" aria-invalid={!!errors.name} {...register("name")} />
-      </Field>
-      <Field label="Organization" htmlFor="contact-organization" error={errors.organization_id?.message}>
-        <Controller
-          control={control}
-          name="organization_id"
-          render={({ field }) => (
-            <RecordPicker
-              id="contact-organization"
-              label="Organization"
-              noun="organization"
-              value={field.value}
-              options={organizationOptions}
-              placeholder={organizationBlankAllowed ? "None" : "Choose an organization"}
-              invalid={!!errors.organization_id}
-              onChange={(id) => {
-                field.onChange(id);
-                clearErrors("organization_id");
-              }}
-              onAdd={setAddingOrganization}
-            />
-          )}
+      <Field label="Name" htmlFor="contact-name" error={form.formState.errors.name?.message}>
+        <input
+          id="contact-name"
+          className="input"
+          aria-invalid={!!form.formState.errors.name}
+          {...form.register("name")}
         />
       </Field>
-      <div className="grid grid-cols-2 gap-3.5">
-        <Field label="Email" htmlFor="contact-email" error={errors.email?.message}>
-          <input id="contact-email" className="input" aria-invalid={!!errors.email} {...register("email")} />
-        </Field>
-        <Field label="Phone" htmlFor="contact-phone" error={errors.phone?.message}>
-          <input id="contact-phone" className="input" {...register("phone")} />
-        </Field>
-        <Field label="Job title" htmlFor="contact-job-title" error={errors.job_title?.message}>
-          <input id="contact-job-title" className="input" {...register("job_title")} />
-        </Field>
-        <Field label="Status" htmlFor="contact-status" error={errors.status?.message}>
-          <select id="contact-status" className="input" {...register("status")}>
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {capitalize(status)}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
+      <ContactOrganizationField
+        form={form}
+        options={organizationOptions}
+        record={record}
+        onAdd={setAddingOrganization}
+      />
+      <ContactDetails form={form} />
       {addingOrganization !== null && (
         <OrganizationForm
           defaultName={addingOrganization}
           onClose={() => setAddingOrganization(null)}
           onSaved={(saved) => {
-            setValue("organization_id", saved.id);
-            clearErrors("organization_id");
+            form.setValue("organization_id", saved.id);
+            form.clearErrors("organization_id");
           }}
         />
       )}

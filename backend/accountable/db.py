@@ -3,14 +3,15 @@
 import os
 import sqlite3
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Any
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import URL, Connection, Engine, MetaData, create_engine, event
+from sqlalchemy import URL, Connection, CursorResult, Engine, MetaData, create_engine, event
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PATH = ROOT / "data" / "accountable.db"
@@ -73,14 +74,26 @@ def dispose() -> None:
         _engine = None
 
 
+def inserted_id(result: CursorResult[Any]) -> int:
+    """The id SQLite gave the row an INSERT just added.
+
+    SQLAlchemy types the primary key as optional because a statement could
+    report none, but every insert here is a single row into a table with one.
+    """
+    keys = result.inserted_primary_key
+    if keys is None:
+        raise RuntimeError("The inserted row reported no primary key")
+    return keys[0]
+
+
 @contextmanager
-def reading() -> Iterator[Connection]:
+def reading() -> Generator[Connection]:
     with engine().connect() as connection:
         yield connection
 
 
 @contextmanager
-def writing() -> Iterator[Connection]:
+def writing() -> Generator[Connection]:
     """One transaction, with every other write waiting for it."""
     with _write_lock, engine().begin() as connection:
         yield connection

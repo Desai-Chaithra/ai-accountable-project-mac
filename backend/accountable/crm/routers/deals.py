@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Any
+from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import delete, func, select, update
@@ -19,8 +19,8 @@ _with_names = select(
 FUTURE_CLOSE = "A won or lost deal can't have a close date in the future"
 
 
-def _reply(row: Any) -> dict[str, Any]:
-    return {**row._mapping, "expected_revenue": rules.expected_revenue(row.value, row.probability)}
+def _reply(row: Any) -> schemas.Deal:
+    return cast(schemas.Deal, {**row._mapping, "expected_revenue": rules.expected_revenue(row.value, row.probability)})
 
 
 def _get(conn, deal_id: int):
@@ -120,10 +120,13 @@ def move_deal(
         # A card dropped on itself stays put, unless it's changed column and isn't there yet.
         if result.changed or body.before_deal_id != deal_id:
             rules.place_deal(conn, deal_id, body.stage, body.before_deal_id)
-        return {
-            "deal": _reply(_get(conn, deal_id)),
-            "changes": {"close_date": result.close_date, "new_customer": result.new_customer},
-        }
+        return cast(
+            schemas.MoveResult,
+            {
+                "deal": _reply(_get(conn, deal_id)),
+                "changes": {"close_date": result.close_date, "new_customer": result.new_customer},
+            },
+        )
 
 
 @router.delete("/{deal_id}", status_code=204)
@@ -137,16 +140,21 @@ def delete_deal(deal_id: schemas.PathId) -> None:
 def deal_impact(deal_id: schemas.PathId) -> schemas.DealImpact:
     with db.reading() as conn:
         row = _get(conn, deal_id)
-        return {
-            "activities": conn.scalar(
-                select(func.count()).select_from(activities).where(activities.c.deal_id == deal_id)
-            ),
-            "stage_changes": conn.scalar(
-                select(func.count()).select_from(stage_changes).where(stage_changes.c.deal_id == deal_id)
-            ),
-            "won": row.stage == "won",
-            "value": row.value,
-        }
+        return cast(
+            schemas.DealImpact,
+            {
+                "activities": conn.scalar(
+                    select(func.count()).select_from(activities).where(activities.c.deal_id == deal_id)
+                )
+                or 0,
+                "stage_changes": conn.scalar(
+                    select(func.count()).select_from(stage_changes).where(stage_changes.c.deal_id == deal_id)
+                )
+                or 0,
+                "won": row.stage == "won",
+                "value": row.value,
+            },
+        )
 
 
 @router.get("/{deal_id}/timeline")
@@ -157,4 +165,4 @@ def deal_timeline(
 ) -> schemas.Timeline:
     with db.reading() as conn:
         _get(conn, deal_id)
-        return timeline.for_deal(conn, deal_id, limit, offset)
+        return cast(schemas.Timeline, timeline.for_deal(conn, deal_id, limit, offset))

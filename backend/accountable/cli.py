@@ -26,10 +26,10 @@ def _nothing(_conn: Connection) -> None:
 
 def _counts(conn: Connection) -> dict[str, int]:
     return {
-        "organizations": conn.scalar(select(func.count()).select_from(organizations)),
-        "contacts": conn.scalar(select(func.count()).select_from(contacts)),
-        "deals": conn.scalar(select(func.count()).select_from(deals)),
-        "activities": conn.scalar(select(func.count()).select_from(activities)),
+        "organizations": conn.scalar(select(func.count()).select_from(organizations)) or 0,
+        "contacts": conn.scalar(select(func.count()).select_from(contacts)) or 0,
+        "deals": conn.scalar(select(func.count()).select_from(deals)) or 0,
+        "activities": conn.scalar(select(func.count()).select_from(activities)) or 0,
     }
 
 

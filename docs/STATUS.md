@@ -1,4 +1,4 @@
-The MVP is built and its automated tests pass. `docs/intent.md` says what it is, `docs/spec.md` has the requirements and design, `docs/TECH_STACK.md` has the stack, and `docs/plan.md` is the build plan that was followed. Stage 6 is complete.
+The MVP is built and its automated tests pass. `docs/spec.md` describes the product and its design, `docs/TECH_STACK.md` has the stack, and `docs/changes/mvp/` holds the intent and the build plan that was followed. Stage 6 is complete.
 
 ## Build progress
 
@@ -146,6 +146,12 @@ Everything lives in one file, `data/accountable.db`. Copy that file somewhere sa
 ### Not yet proven
 
 Accountable has only been run on a Mac. It's built to work the same on Windows and Linux, but nobody has tried it there yet. Safari and Firefox may work, but only Chrome is checked.
+
+## Commit and agent hooks
+
+`lefthook.yml` runs a pre-commit hook that formats staged frontend and backend files and re-stages them, then runs ESLint, Ruff, TypeScript, ty and gitleaks. It skips the tests. Run `npx lefthook install` after a fresh checkout to install the git hook.
+
+OpenCode plugins in `.opencode/plugins/` run `npm run check:quick` when a turn goes idle and send a failure back once for the agent to fix, and block agent edits to `.env` and other local `.env.*` files while leaving `.env.example` editable.
 
 ## Running the tests
 

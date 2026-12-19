@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -27,6 +27,25 @@ type Props = {
   onClose: () => void;
   onSaved?: (saved: OrganizationDetail) => void;
 };
+
+function OrganizationFields({ register, errors }: { register: UseFormRegister<Values>; errors: FieldErrors<Values> }) {
+  return (
+    <>
+      <Field label="Name" htmlFor="organization-name" error={errors.name?.message}>
+        <input id="organization-name" className="input" aria-invalid={!!errors.name} {...register("name")} />
+      </Field>
+      <Field label="Website" htmlFor="organization-website" error={errors.website?.message}>
+        <input id="organization-website" className="input" aria-invalid={!!errors.website} {...register("website")} />
+      </Field>
+      <Field label="Industry" htmlFor="organization-industry" error={errors.industry?.message}>
+        <input id="organization-industry" className="input" {...register("industry")} />
+      </Field>
+      <Field label="Notes" htmlFor="organization-notes" error={errors.notes?.message}>
+        <textarea id="organization-notes" rows={3} className="input" {...register("notes")} />
+      </Field>
+    </>
+  );
+}
 
 export function OrganizationForm({ record, defaultName, onClose, onSaved }: Props) {
   const save = useSaveOrganization(record?.id);
@@ -70,18 +89,7 @@ export function OrganizationForm({ record, defaultName, onClose, onSaved }: Prop
       onClose={onClose}
       onSubmit={handleSubmit(submit)}
     >
-      <Field label="Name" htmlFor="organization-name" error={errors.name?.message}>
-        <input id="organization-name" className="input" aria-invalid={!!errors.name} {...register("name")} />
-      </Field>
-      <Field label="Website" htmlFor="organization-website" error={errors.website?.message}>
-        <input id="organization-website" className="input" aria-invalid={!!errors.website} {...register("website")} />
-      </Field>
-      <Field label="Industry" htmlFor="organization-industry" error={errors.industry?.message}>
-        <input id="organization-industry" className="input" {...register("industry")} />
-      </Field>
-      <Field label="Notes" htmlFor="organization-notes" error={errors.notes?.message}>
-        <textarea id="organization-notes" rows={3} className="input" {...register("notes")} />
-      </Field>
+      <OrganizationFields register={register} errors={errors} />
     </FormDialog>
   );
 }

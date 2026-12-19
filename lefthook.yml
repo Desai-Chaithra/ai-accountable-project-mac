@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://lefthook.dev/schema.json
+
+# Format staged files first and re-stage the fixes, then run the same static
+# checks as `npm run check` (without the tests) so a commit stays quick.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format frontend
+      glob: "frontend/**/*"
+      run: node node_modules/prettier/bin/prettier.cjs --write --ignore-unknown -- {staged_files}
+      stage_fixed: true
+
+    - name: format backend
+      glob: "backend/**/*.py"
+      run: uv run --no-sync ruff format -- {staged_files}
+      stage_fixed: true
+
+    - name: lint, types and secrets
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: node node_modules/eslint/bin/eslint.js frontend
+
+          - name: ruff check
+            run: uv run --no-sync ruff check backend
+
+          - name: typescript
+            run: node node_modules/typescript/bin/tsc --noEmit -p frontend
+
+          - name: ty
+            run: uv run --no-sync ty check backend/accountable
+
+          - name: gitleaks
+            run: gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1

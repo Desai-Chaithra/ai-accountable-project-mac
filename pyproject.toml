@@ -24,8 +24,30 @@ testpaths = ["backend/tests"]
 # Starlette's test client now prefers httpx2. The plan's stack uses httpx, which still works.
 filterwarnings = ["ignore:Using `httpx` with"]
 
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+src = ["backend"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "C90"]
+
+[tool.ruff.lint.mccabe]
+# Functions must stay at or below this many branches.
+max-complexity = 15
+
+[tool.coverage.run]
+source = ["accountable"]
+omit = ["*/migrations/*", "*/tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7",
+    "ruff>=0.17",
+    "ty>=1.4",
 ]

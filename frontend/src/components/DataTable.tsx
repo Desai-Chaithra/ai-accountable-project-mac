@@ -80,6 +80,168 @@ function blankToUndefined<V>(value: V | null | undefined | ""): V | undefined {
   return value === null || value === "" ? undefined : (value as V | undefined);
 }
 
+function searchPlaceholder(noun: string) {
+  const plural = noun === "activity" ? "activities" : `${noun}s`;
+  return `Search ${plural}`;
+}
+
+type HeaderColumn = { id: string; header: string; numeric?: boolean; width?: string };
+
+function SortHeader({
+  column,
+  sorted,
+  onToggle,
+}: {
+  column: HeaderColumn;
+  sorted: "asc" | "desc" | false;
+  onToggle: (id: string) => void;
+}) {
+  const ariaSort = sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined;
+  const align = column.numeric ? "text-right" : "text-left";
+  const direction = column.numeric ? "flex-row-reverse" : "";
+  return (
+    <th
+      scope="col"
+      aria-sort={ariaSort}
+      className={`h-9 px-2.5 text-[13px] font-semibold ${align} ${column.width ?? ""}`}
+    >
+      <button
+        type="button"
+        onClick={() => onToggle(column.id)}
+        className={`inline-flex items-center gap-1 rounded ${direction}`}
+      >
+        {column.header}
+        {sorted === "asc" && <ArrowUp size={13} aria-hidden="true" />}
+        {sorted === "desc" && <ArrowDown size={13} aria-hidden="true" />}
+      </button>
+    </th>
+  );
+}
+
+type BodyRowProps<T extends RowData> = {
+  row: Row<typeof features, T>;
+  cells: Map<string, TableColumn<T>>;
+  rowHref: (row: T) => string;
+  rowName: (row: T) => string;
+  onOpen: (href: string) => void;
+  onEdit: (row: T) => void;
+  onDelete: (row: T) => void;
+};
+
+function TableBodyRow<T extends RowData>({ row, cells, rowHref, rowName, onOpen, onEdit, onDelete }: BodyRowProps<T>) {
+  const original = row.original;
+  return (
+    <tr key={row.id} onClick={() => onOpen(rowHref(original))} className="group h-11 cursor-pointer hover:bg-page">
+      {row.getAllCells().map((cell, index) => {
+        const column = cells.get(cell.column.id)!;
+        const shown = column.cell ? column.cell(original) : (column.value(original) ?? "");
+        const numeric = column.numeric ? "num text-right text-[13px]" : "";
+        return (
+          <td key={cell.id} className={`truncate px-2.5 first:rounded-l-[10px] ${numeric}`}>
+            {index === 0 ? (
+              <Link
+                to={rowHref(original)}
+                onClick={(event) => event.stopPropagation()}
+                className="block truncate rounded font-medium"
+              >
+                {shown}
+              </Link>
+            ) : (
+              shown
+            )}
+          </td>
+        );
+      })}
+      <td className="rounded-r-[10px] pr-1 text-right whitespace-nowrap">
+        <button
+          type="button"
+          aria-label={`Edit ${rowName(original)}`}
+          className="icon-btn"
+          onClick={(event) => {
+            event.stopPropagation();
+            onEdit(original);
+          }}
+        >
+          <Pencil size={16} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label={`Delete ${rowName(original)}`}
+          className="icon-btn"
+          onClick={(event) => {
+            event.stopPropagation();
+            onDelete(original);
+          }}
+        >
+          <Trash2 size={16} aria-hidden="true" />
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+type MessagesProps = {
+  noun: string;
+  rows: unknown[] | undefined;
+  error?: unknown;
+  matching: number;
+  search: string;
+  filtered: boolean;
+  onAdd: () => void;
+  onClear: () => void;
+};
+
+function TableMessages({ noun, rows, error, matching, search, filtered, onAdd, onClear }: MessagesProps) {
+  const loading = rows === undefined && !error;
+  const noRowsYet = rows?.length === 0 && !search && !filtered;
+  const noMatches = rows !== undefined && matching === 0 && (search !== "" || filtered);
+  return (
+    <>
+      {noRowsYet && (
+        <EmptyState message={`No ${noun}s yet. Add the first one.`}>
+          <button type="button" className="btn btn-primary" onClick={onAdd}>
+            Add {noun}
+          </button>
+        </EmptyState>
+      )}
+      {noMatches && (
+        <EmptyState message={`No ${noun}s match.`}>
+          <button type="button" className="btn btn-secondary" onClick={onClear}>
+            Clear search
+          </button>
+        </EmptyState>
+      )}
+      {loading && <div className="h-40" aria-busy="true" />}
+    </>
+  );
+}
+
+type PagingProps = {
+  page: number;
+  lastPage: number;
+  first: number;
+  matching: number;
+  onPrevious: () => void;
+  onNext: () => void;
+};
+
+function PageControls({ page, lastPage, first, matching, onPrevious, onNext }: PagingProps) {
+  if (matching <= PAGE_SIZE) return null;
+  return (
+    <div className="flex items-center justify-end gap-3 px-2.5 pt-2.5 pb-1">
+      <span className="num text-[13px] text-muted">
+        {first}-{Math.min(first + PAGE_SIZE - 1, matching)} of {matching}
+      </span>
+      <button type="button" className="btn btn-secondary" disabled={page <= 1} onClick={onPrevious}>
+        Previous
+      </button>
+      <button type="button" className="btn btn-secondary" disabled={page >= lastPage} onClick={onNext}>
+        Next
+      </button>
+    </div>
+  );
+}
+
 export function DataTable<T extends RowData>({
   noun,
   rows,
@@ -102,9 +264,7 @@ export function DataTable<T extends RowData>({
 
   function readSort(address: URLSearchParams) {
     const id = address.get("sort");
-    return id && columns.some((column) => column.id === id)
-      ? { id, desc: address.get("dir") === "desc" }
-      : defaultSort;
+    return id && columns.some((column) => column.id === id) ? { id, desc: address.get("dir") === "desc" } : defaultSort;
   }
 
   function readPage(address: URLSearchParams) {
@@ -117,11 +277,16 @@ export function DataTable<T extends RowData>({
 
   // The box keeps its own text, because the address updates a moment later and a
   // box fed from it would drop whatever was typed in between. It follows the
-  // address only when something else changed it: Clear search, back or forward.
+  // address when something else changed it (Clear search, back or forward), but
+  // not while an address of its own is still on the way.
   const [searchText, setSearchText] = useState(search);
-  useEffect(() => {
-    if (search === (latest.current.get("q") ?? "")) setSearchText(search);
-  }, [search, latest]);
+  const [seenSearch, setSeenSearch] = useState(search);
+  const [pendingSearch, setPendingSearch] = useState<string | null>(null);
+  if (search !== seenSearch) {
+    setSeenSearch(search);
+    if (pendingSearch === null) setSearchText(search);
+    else if (pendingSearch === search) setPendingSearch(null);
+  }
 
   /** Ascending, then descending. A further click never clears the sort. */
   function toggleSort(id: string) {
@@ -136,6 +301,7 @@ export function DataTable<T extends RowData>({
 
   function setSearch(value: string) {
     setSearchText(value);
+    setPendingSearch(value);
     update((next) => {
       if (value) next.set("q", value);
       else next.delete("q");
@@ -144,6 +310,7 @@ export function DataTable<T extends RowData>({
   }
 
   function clearSearch() {
+    setPendingSearch(null);
     update((next) => {
       next.delete("q");
       next.delete("page");
@@ -225,7 +392,7 @@ export function DataTable<T extends RowData>({
             type="search"
             value={searchText}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder={`Search ${noun === "activity" ? "activities" : `${noun}s`}`}
+            placeholder={searchPlaceholder(noun)}
             aria-label={`Search ${noun}s`}
             className="input bg-panel pl-9"
           />
@@ -236,50 +403,29 @@ export function DataTable<T extends RowData>({
       <div className="panel p-2">
         <LoadFailed keeping={rows !== undefined} error={error} onRetry={onRetry} />
 
-        {rows !== undefined && rows.length === 0 && !search && !filtered && (
-          <EmptyState message={`No ${noun}s yet. Add the first one.`}>
-            <button type="button" className="btn btn-primary" onClick={onAdd}>
-              Add {noun}
-            </button>
-          </EmptyState>
-        )}
-
-        {rows !== undefined && matching === 0 && (search !== "" || filtered) && (
-          <EmptyState message={`No ${noun}s match.`}>
-            <button type="button" className="btn btn-secondary" onClick={clearSearch}>
-              Clear search
-            </button>
-          </EmptyState>
-        )}
-
-        {rows === undefined && !error && <div className="h-40" aria-busy="true" />}
+        <TableMessages
+          noun={noun}
+          rows={rows}
+          error={error}
+          matching={matching}
+          search={search}
+          filtered={filtered}
+          onAdd={onAdd}
+          onClear={clearSearch}
+        />
 
         {matching > 0 && (
           <table className="w-full table-fixed border-separate border-spacing-0">
             <thead>
               <tr>
-                {table.getHeaderGroups()[0].headers.map((header) => {
-                  const column = cells.get(header.column.id)!;
-                  const sorted = header.column.getIsSorted();
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
-                      className={`h-9 px-2.5 text-[13px] font-semibold ${column.numeric ? "text-right" : "text-left"} ${column.width ?? ""}`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleSort(column.id)}
-                        className={`inline-flex items-center gap-1 rounded ${column.numeric ? "flex-row-reverse" : ""}`}
-                      >
-                        {column.header}
-                        {sorted === "asc" && <ArrowUp size={13} aria-hidden="true" />}
-                        {sorted === "desc" && <ArrowDown size={13} aria-hidden="true" />}
-                      </button>
-                    </th>
-                  );
-                })}
+                {table.getHeaderGroups()[0].headers.map((header) => (
+                  <SortHeader
+                    key={header.id}
+                    column={cells.get(header.column.id)!}
+                    sorted={header.column.getIsSorted()}
+                    onToggle={toggleSort}
+                  />
+                ))}
                 <th scope="col" className="w-[84px]">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -287,86 +433,29 @@ export function DataTable<T extends RowData>({
             </thead>
             <tbody>
               {visible.map((row) => (
-                <tr
+                <TableBodyRow
                   key={row.id}
-                  onClick={() => navigate(rowHref(row.original))}
-                  className="group h-11 cursor-pointer hover:bg-page"
-                >
-                  {row.getAllCells().map((cell, index) => {
-                    const column = cells.get(cell.column.id)!;
-                    const shown = column.cell ? column.cell(row.original) : (column.value(row.original) ?? "");
-                    return (
-                      <td
-                        key={cell.id}
-                        className={`truncate px-2.5 first:rounded-l-[10px] ${column.numeric ? "num text-right text-[13px]" : ""}`}
-                      >
-                        {index === 0 ? (
-                          <Link
-                            to={rowHref(row.original)}
-                            onClick={(event) => event.stopPropagation()}
-                            className="block truncate rounded font-medium"
-                          >
-                            {shown}
-                          </Link>
-                        ) : (
-                          shown
-                        )}
-                      </td>
-                    );
-                  })}
-                  <td className="rounded-r-[10px] pr-1 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      aria-label={`Edit ${rowName(row.original)}`}
-                      className="icon-btn"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onEdit(row.original);
-                      }}
-                    >
-                      <Pencil size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Delete ${rowName(row.original)}`}
-                      className="icon-btn"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onDelete(row.original);
-                      }}
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  </td>
-                </tr>
+                  row={row}
+                  cells={cells}
+                  rowHref={rowHref}
+                  rowName={rowName}
+                  onOpen={navigate}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                />
               ))}
             </tbody>
           </table>
         )}
 
-        {matching > PAGE_SIZE && (
-          <div className="flex items-center justify-end gap-3 px-2.5 pt-2.5 pb-1">
-            <span className="num text-[13px] text-muted">
-              {first}-{Math.min(first + PAGE_SIZE - 1, matching)} of {matching}
-            </span>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={page <= 1}
-              onClick={() => table.previousPage()}
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={page >= lastPage}
-              onClick={() => table.nextPage()}
-            >
-              Next
-            </button>
-          </div>
-        )}
+        <PageControls
+          page={page}
+          lastPage={lastPage}
+          first={first}
+          matching={matching}
+          onPrevious={() => table.previousPage()}
+          onNext={() => table.nextPage()}
+        />
       </div>
     </div>
   );

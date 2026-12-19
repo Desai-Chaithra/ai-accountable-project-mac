@@ -1,0 +1,8 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Ask before every action: shell commands, edits, reads, web access, etc.
+  // The last matching rule wins, so this overrides OpenCode's permissive default.
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "ask" }
+  ]
+}

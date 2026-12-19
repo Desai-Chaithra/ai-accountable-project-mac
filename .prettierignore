@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+package-lock.json
+backend/
+docs/
+course/
+community_contributions/
+shared/

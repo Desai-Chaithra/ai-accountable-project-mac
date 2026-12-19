@@ -1,7 +1,7 @@
 import { Command } from "cmdk";
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 export type PickerOption = { id: number; name: string; hint?: string | null };
 
@@ -24,6 +24,7 @@ const VISIBLE = 50;
 export function RecordPicker({ id, label, noun, value, options, placeholder, invalid, onChange, onAdd }: Props) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const listId = useId();
 
   const matches = useMemo(() => {
     const wanted = search.trim().toLowerCase();
@@ -54,6 +55,7 @@ export function RecordPicker({ id, label, noun, value, options, placeholder, inv
           role="combobox"
           aria-label={label}
           aria-expanded={open}
+          aria-controls={listId}
           aria-invalid={invalid}
           className="input flex items-center justify-between gap-2 text-left"
         >
@@ -76,7 +78,7 @@ export function RecordPicker({ id, label, noun, value, options, placeholder, inv
             placeholder={`Search ${noun}s`}
             className="input h-9"
           />
-          <Command.List className="mt-1 max-h-[220px] overflow-y-auto">
+          <Command.List id={listId} className="mt-1 max-h-[220px] overflow-y-auto">
             {matches.map((option) => (
               <Command.Item
                 key={option.id}

@@ -10,7 +10,7 @@ def _times() -> list[Column]:
     ]
 
 
-organizations = Table(
+organizations = Table(  # ty: ignore[no-matching-overload]  # stubs reject the **TABLE_OPTIONS kwargs
     "organizations",
     metadata,
     Column("id", Integer, primary_key=True),
@@ -24,7 +24,7 @@ organizations = Table(
 
 # Required links are enforced by the API, not here, because deletes have to be
 # able to blank them.
-contacts = Table(
+contacts = Table(  # ty: ignore[no-matching-overload]  # stubs reject the **TABLE_OPTIONS kwargs
     "contacts",
     metadata,
     Column("id", Integer, primary_key=True),
@@ -38,7 +38,7 @@ contacts = Table(
     **TABLE_OPTIONS,
 )
 
-deals = Table(
+deals = Table(  # ty: ignore[no-matching-overload]  # stubs reject the **TABLE_OPTIONS kwargs
     "deals",
     metadata,
     Column("id", Integer, primary_key=True),
@@ -55,7 +55,7 @@ deals = Table(
     **TABLE_OPTIONS,
 )
 
-activities = Table(
+activities = Table(  # ty: ignore[no-matching-overload]  # stubs reject the **TABLE_OPTIONS kwargs
     "activities",
     metadata,
     Column("id", Integer, primary_key=True),
@@ -71,7 +71,7 @@ activities = Table(
     **TABLE_OPTIONS,
 )
 
-stage_changes = Table(
+stage_changes = Table(  # ty: ignore[no-matching-overload]  # stubs reject the **TABLE_OPTIONS kwargs
     "stage_changes",
     metadata,
     Column("id", Integer, primary_key=True),

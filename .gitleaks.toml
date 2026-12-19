@@ -1,0 +1,20 @@
+title = "Accountable secret scan"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local configuration and third-party files that must not be scanned."
+paths = [
+  '''\.env(\.[^/]*)?$''',
+  '''node_modules/''',
+  '''\.venv/''',
+  '''\.git/''',
+  '''test-results/''',
+  '''playwright-report/''',
+  '''coverage/''',
+  '''backend/data/.*\.db$''',
+  '''.*\.(png|jpg|jpeg|gif|webp|ico|woff2?|ttf|eot)$''',
+  '''package-lock\.json$''',
+  '''uv\.lock$''',
+]

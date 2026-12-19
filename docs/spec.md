@@ -1,30 +1,34 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-`docs/intent.md` says what we're building and why. This spec turns it into requirements (Part 1) and a design (Part 2). If the two disagree, the intent wins and this file gets corrected. The chosen design is `docs/mockups/4-chosen-design.html`, described under [Chosen design](#chosen-design). It sets the layout and look, and this file matches it.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. This version is a complete sales CRM for one person, running on their own computer. It should feel sharp, modern and professional, and be a pleasure to use.
 
-## Concerns
+This file describes the product as it stands today: its requirements (Part 1) and its design (Part 2). It is the authority for what the product does. Each change to the product has a folder under `docs/changes/<branch name>/` holding that change's intent and plan; those record why the change was made and how it was built. The chosen design is `docs/mockups/4-chosen-design.html`, described under [Chosen design](#chosen-design). It sets the layout and look, and this file matches it.
 
-These are the concerns raised when this spec was written, with what the project owner decided on each.
+## Problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+## Decisions
+
+These decisions shape the product. They were settled while the product was designed and remain the rules.
 
 ### Decided
 
 1. **Six stages, five brand colors: the stages keep the brand's order.** New is Sea Green, Qualified is Marigold, Proposal is Coral and Negotiation is Cerulean. Lost takes the fifth color, Raspberry, and Won is Midnight. The colors can't carry meaning alone: the chart validator puts Marigold and Coral just under its line for telling colors apart (14.5 against 15), and Sea Green, Marigold and Coral are all below 3:1 on white. So every stage color in this spec has the stage's name beside it.
 2. **Small chips use slightly darker Raspberry and Cerulean.** White text on the brand colors is 3.62:1 and 3.96:1, below the usual 4.5:1 minimum for small text. Small chips use `#D23E62` and `#107FA4` instead, which reach 4.5:1 and look almost the same. This is an agreed exception to the brand, for small chips only. See [the color tokens](#color-tokens). The pipeline band, the funnel, the pipeline's column headers and the delete buttons keep the exact brand colors, so small white text on their Cerulean and Raspberry fills stays at 3.96:1 and 3.62:1.
-3. **No undo on the pipeline.** It isn't needed for the MVP. Dropping a card on Won replaces the expected close date and any hand-set probability, and makes the main contact a customer. Dragging it back restores none of these, but a message after the drop says exactly what changed.
-4. **No backups or export in the MVP.** Everything lives in `data/accountable.db`, so a reset, `git clean -x`, deleting the folder or losing the laptop loses it all. The two wipe commands show what will be lost and require typing `yes`, and `docs/STATUS.md` explains that copying the file is the backup.
-5. **Windows and Linux stay untested for now.** The intent requires the same command on Mac, Linux and Windows. The build avoids anything platform-specific, but it will only run on a Mac, so the other two are unproven until someone tries them.
+3. **No undo on the pipeline.** Dropping a card on Won replaces the expected close date and any hand-set probability, and makes the main contact a customer. Dragging it back restores none of these, but a message after the drop says exactly what changed.
+4. **No backups or export.** Everything lives in `data/accountable.db`, so a reset, `git clean -x`, deleting the folder or losing the laptop loses it all. The two wipe commands show what will be lost and require typing `yes`, and `docs/STATUS.md` explains that copying the file is the backup.
+5. **Windows and Linux stay untested for now.** The same documented command is designed to work on Mac, Linux and Windows. The build avoids anything platform-specific, but it has only run on a Mac, so the other two are unproven until someone tries them.
 6. **Chrome only for now.** It's the one supported and tested browser. Safari and Firefox may work, but nobody will have checked.
-7. **The project owner is the tester for criterion 8.** The end-to-end tests prove each of the five answers is within two clicks of the dashboard, and the project owner does the no-instructions check by hand.
+7. **The project owner does the no-instructions check by hand.** The end-to-end tests prove each of the five answers is within two clicks of the dashboard.
 
 ### Worth knowing
 
 8. **The fonts come from npm packages, not Google Fonts.** The brand skill says Google Fonts. The packages hold the same fonts, so they look the same and work offline.
 9. **The stable drag-and-drop package has gone quiet.** `@dnd-kit/core` was last released in December 2024, though it's still by far the most used, at about 40 million downloads a week. Its successor, `@dnd-kit/react`, is active but still at 0.5.3. This spec uses the stable package, whose React range covers React 19.
-10. **The Won and Lost columns only get longer.** One could reach hundreds of cards. Every deal stays on the board as the intent asks, each column scrolls by itself, and a test drags cards at the 500-deal limit.
+10. **The Won and Lost columns only get longer.** One could reach hundreds of cards. Every deal stays on the board, each column scrolls by itself, and a test drags cards at the 500-deal limit.
 
-### Calls made where the intent was silent
-
-Say if you want any of these changed.
+### Smaller decisions
 
 - Automatic stage-change entries can't be edited or deleted. They go only when their deal is deleted.
 - A reopened deal keeps its close date, so it shows as late from the next day until someone sets a new date.
@@ -43,8 +47,8 @@ Say if you want any of these changed.
 - Overdue follow-ups list oldest first.
 - An activity's contact or deal can't be changed once it's logged, so the activity form needs no contact-or-deal picker.
 - Sample Won and Lost columns start newest first.
-- `npm test` runs the end-to-end tests on several workers, in place of the plan's one, chosen from the machine's cores and memory. This one is the project owner's own call, so the suite can be run often.
-- At 500 deals, a task of up to about 250ms while dragging counts as smooth, in place of the plan's 100ms, so that cards can slide apart during a drag. This one is the project owner's own call.
+- `npm test` runs the end-to-end tests on several workers, chosen from the machine's cores and memory, so the suite can be run often.
+- At 500 deals, a task of up to about 250ms while dragging counts as smooth, so that cards can slide apart during a drag.
 - The dashboard's won figures link to Deals showing Won deals only. Deals has no stage filter of its own, so this one only shows after following those links, with a button to show every stage.
 - Moving between open stages in the deal form leaves the close date alone, including one that's just been typed. A trip through Won or Lost and back restores it.
 - Leaving the When box untouched keeps an activity's exact time. The box only holds minutes.
@@ -53,7 +57,11 @@ Say if you want any of these changed.
 
 # Part 1: Requirements
 
-The "Not in the MVP" list in `docs/intent.md` applies throughout.
+## Scope
+
+Accountable is a sales CRM for one person, running on their own computer. This spec covers the five sections and four record types described here.
+
+It doesn't include sign-in, user accounts or several users; dark mode or a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; or importing, exporting or backing up data.
 
 ## Terms
 
@@ -137,6 +145,17 @@ The "Not in the MVP" list in `docs/intent.md` applies throughout.
 
 - **S1.** These rules apply however a stage changes: on the board, in the deal form, or anywhere else.
 
+The usual probability for each stage:
+
+| Stage | Probability |
+|---|---|
+| New | 5% |
+| Qualified | 20% |
+| Proposal | 40% |
+| Negotiation | 70% |
+| Won | 100% |
+| Lost | 0% |
+
 | Move | Probability | Close date | Main contact | Timeline |
 |---|---|---|---|---|
 | To an open stage | The new stage's usual one | Unchanged | Unchanged | New entry |
@@ -202,7 +221,7 @@ The "Not in the MVP" list in `docs/intent.md` applies throughout.
 - **H6.** **Follow-ups** lists every follow-up not yet done, overdue first, then upcoming by date. Each shows what it's about, its date, a link to its contact or deal, and a tick box to mark it done. Overdue ones carry an Overdue chip. The panel's heading shows how many are overdue and upcoming, and the panel scrolls if the list is long.
 - **H7.** **Recent activity** lists the 10 newest activities and stage changes, leaving out anything dated in the future. Each links to its contact or deal.
 - **H8.** Every chart and list has a designed empty state, and nothing divides by zero.
-- **H9.** Each of the five questions from the intent's Problem section can be answered within two clicks of the dashboard.
+- **H9.** Each of the five questions in [Problem](#problem) can be answered within two clicks of the dashboard.
 
 ## Sample data
 
@@ -555,7 +574,7 @@ Stage-change entries use Cerulean, which marks them as information.
 
 ### Type
 
-The fonts are bundled through Fontsource, as the intent requires.
+The fonts are bundled through Fontsource, so they work offline.
 
 | Use | Font | Size and line height | Weight |
 |---|---|---|---|
@@ -700,7 +719,7 @@ There's no sign-in, so the app relies on being reachable only from this computer
 | 5. Activities and timelines | A1 to A5, S2, H6 | `e2e/activities.spec.ts` |
 | 6. Dashboard figures | H1 to H8, S1 | `e2e/dashboard.spec.ts` |
 | 7. Look and brand | Visual design | Checked by eye against the chosen mockup |
-| 8. Five answers, two clicks | H9 | `e2e/problem.spec.ts`, then see concern 7 |
+| 8. Five answers, two clicks | H9 | `e2e/problem.spec.ts`, then see decision 7 |
 | 9. Real use | Everything | By hand, below |
 | Layout, console, keyboard, Chrome | N3, Q2, Q3, Q4 | `e2e/quality.spec.ts` |
 | Speed at the limits | Q1 | `e2e/stress.spec.ts` |
