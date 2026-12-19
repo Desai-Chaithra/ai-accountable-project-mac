@@ -14,6 +14,8 @@ Each change has a folder, `docs/changes/<branch name>/`, holding that change's `
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 ## Checking and testing
 
 Run `npm run check` from the project root before calling any work finished, and fix failures until it passes.
