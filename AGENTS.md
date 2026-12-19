@@ -1,3 +1,4 @@
+
 # Accountable
 
 SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help, read `course/for_agents/`
@@ -12,7 +13,9 @@ Each change has a folder, `docs/changes/<branch name>/`, holding that change's `
 - `docs/STATUS.md`: what's done so far
 - `docs/STANDARDS.md`: the coding guidelines to follow
 
-Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/STATUS.md` when you finish a piece of work.
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
 ## Checking and testing
 
