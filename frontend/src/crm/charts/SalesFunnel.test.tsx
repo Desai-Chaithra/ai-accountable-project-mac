@@ -78,7 +78,7 @@ describe("SalesFunnel", () => {
     expect(container.textContent).not.toContain("null");
   });
 
-  it("paints each stage in its own colours", async () => {
+  it("paints each stage in its own brand fill", async () => {
     withSize(992, 335);
     const { container } = render(<SalesFunnel stages={STAGES} />);
 
@@ -88,7 +88,23 @@ describe("SalesFunnel", () => {
     expect(fills).toContain("var(--color-marigold)");
     expect(fills).toContain("var(--color-coral)");
     expect(fills).toContain("var(--color-cerulean)");
-    expect(fills).toContain("var(--color-ink)");
+    expect(fills).toContain("var(--color-midnight)");
+  });
+
+  it("uses fixed stage text tokens for names and ink for values", async () => {
+    withSize(992, 335);
+    const { container } = render(<SalesFunnel stages={STAGES} />);
+
+    await waitFor(() => expect(container.querySelector(".recharts-trapezoids")).not.toBeNull());
+    const texts = [...container.querySelectorAll("text")];
+    const fillOf = (content: string) => texts.find((text) => text.textContent === content)?.style.fill;
+
+    expect(fillOf("New")).toBe("var(--color-midnight)");
+    expect(fillOf("Qualified")).toBe("var(--color-midnight)");
+    expect(fillOf("Proposal")).toBe("var(--color-midnight)");
+    expect(fillOf("Negotiation")).toBe("var(--color-on-brand)");
+    expect(fillOf("Won")).toBe("var(--color-sea-mist)");
+    expect(fillOf("$1,920,500")).toBe("var(--color-ink)");
   });
 
   it("shows the value and stage on hover", async () => {

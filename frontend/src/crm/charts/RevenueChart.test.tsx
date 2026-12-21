@@ -79,7 +79,27 @@ describe("RevenueChart", () => {
     await waitFor(() => expect(container.querySelector(".recharts-line")).not.toBeNull());
     const dot = container.querySelector('circle[r="5"]');
     expect(dot).not.toBeNull();
-    expect(dot?.getAttribute("fill")).toBe("var(--color-ink)");
+    expect(dot?.getAttribute("fill")).toBe("var(--color-midnight)");
+    expect(dot?.getAttribute("stroke")).toBe("var(--color-panel)");
+  });
+
+  it("keeps the line and month labels fixed Midnight while the money axis follows ink", async () => {
+    withSize(992, 335);
+    const { container } = render(<RevenueChart months={months()} />);
+
+    await waitFor(() => expect(container.querySelector(".recharts-line")).not.toBeNull());
+    const curves = [...container.querySelectorAll(".recharts-line-curve")];
+    expect(curves).toHaveLength(2);
+    for (const curve of curves) expect(curve.getAttribute("stroke")).toBe("var(--color-midnight)");
+
+    const texts = [...container.querySelectorAll("text")];
+    const monthLabels = texts.filter((text) => LABELS.includes(text.textContent ?? ""));
+    expect(monthLabels).toHaveLength(LABELS.length);
+    for (const label of monthLabels) expect(label.getAttribute("fill")).toBe("var(--color-midnight)");
+
+    const moneyLabels = texts.filter((text) => (text.textContent ?? "").startsWith("$"));
+    expect(moneyLabels.length).toBeGreaterThan(0);
+    for (const label of moneyLabels) expect(label.style.fill).toBe("var(--color-ink)");
   });
 
   it("labels the money axis in short form, rounded up to a friendly top", async () => {
@@ -116,6 +136,7 @@ describe("RevenueChart", () => {
     const tip = container.querySelector(".recharts-tooltip-wrapper");
     await waitFor(() => expect(tip?.textContent).toContain("$40,000"));
     expect(tip?.textContent).toContain("Sep so far");
+    expect(container.querySelector(".recharts-tooltip-cursor")?.getAttribute("stroke")).toBe("var(--color-midnight)");
   });
 
   it("draws a flat chart when every month is zero", async () => {

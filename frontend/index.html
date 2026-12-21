@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>Accountable</title>
+    <script>
+      (function () {
+        var theme = "light";
+        try {
+          if (localStorage.getItem("accountable-theme") === "dark") theme = "dark";
+        } catch (error) {
+          theme = "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

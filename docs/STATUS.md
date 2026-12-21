@@ -97,6 +97,19 @@ Both still open:
 
 `npm test` now runs 1,368 tests.
 
+## Dark mode
+
+The `dark-mode` change added a light and dark mode that share one set of colour tokens, following `docs/changes/dark-mode/`.
+
+- `frontend/src/styles.css` keeps every light value exactly as it was, adds the spec's dark values under `html[data-theme="dark"]`, and adds fixed brand tokens (`--color-midnight`, `--color-on-brand`) plus dark-aware shadow, scrim, scrollbar and drag-slot tokens. It sets `color-scheme` for native controls in each mode.
+- `frontend/src/lib/theme.ts` reads and writes the choice in `localStorage` under `accountable-theme`. Only `"dark"` turns dark mode on; missing, invalid or unreadable storage means light, and the device's own setting is never read. A small inline script in `frontend/index.html` applies the saved mode before first paint, so a dark reload doesn't flash light.
+- A Dark mode switch sits in the top bar beside today's date on every screen. It's a `role="switch"` with an on/off state, a visible focus ring and keyboard operation, and the choice survives reloads and restarts while another browser starts light.
+- Dialogs, the record picker, toasts, chips, timelines, the drag gap, scrollbars and shadows all use tokens now, and Sonner is given our explicit mode rather than `system`.
+- Charts keep the brand fills in both modes. The revenue line, month labels and Won stage stay fixed Midnight with on-brand or Sea Mist text, while axis, tooltip and bar colours follow ink. The spec's token table gained the drag-slot row.
+- New tests are `frontend/src/lib/theme.test.ts`, `frontend/src/styles.test.ts` (token values, contrast ratios, and a source guard against colour literals or `dark:` utilities) and `e2e/dark-mode.spec.ts`, with the chart, chip, band, funnel and shell tests updated. The four screenshots are in `docs/changes/dark-mode/` at 1440 by 900 with sample data.
+
+`npm run check` passes with 1,580 tests: 764 backend, 590 frontend, 219 end-to-end and 7 speed.
+
 ## Running Accountable
 
 This runs on your own computer, and nothing you enter leaves it.

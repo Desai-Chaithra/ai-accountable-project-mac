@@ -12,6 +12,8 @@ const STAGES: Band = [
   { stage: "qualified", value: 80000, count: 1 },
   { stage: "proposal", value: 20000, count: 2 },
   { stage: "negotiation", value: 0, count: 0 },
+  { stage: "won", value: 50000, count: 1 },
+  { stage: "lost", value: 10000, count: 1 },
 ];
 
 describe("PipelineBand", () => {
@@ -48,15 +50,27 @@ describe("PipelineBand", () => {
     }
   });
 
-  it("uses the stage's fill and ink colours", () => {
+  it("keeps the brand fills and uses fixed stage text tokens, never the changing ink token", () => {
     renderApp(<PipelineBand stages={STAGES} />);
-
-    const negotiation = screen.getByTestId("band-negotiation");
-    expect(negotiation.style.background).toBe("var(--color-cerulean)");
-    expect(negotiation.style.color).toBe("rgb(255, 255, 255)");
 
     const fresh = screen.getByTestId("band-new");
     expect(fresh.style.background).toBe("var(--color-sea-green)");
-    expect(fresh.style.color).toBe("var(--color-ink)");
+    expect(fresh.style.color).toBe("var(--color-midnight)");
+
+    const negotiation = screen.getByTestId("band-negotiation");
+    expect(negotiation.style.background).toBe("var(--color-cerulean)");
+    expect(negotiation.style.color).toBe("var(--color-on-brand)");
+
+    const won = screen.getByTestId("band-won");
+    expect(won.style.background).toBe("var(--color-midnight)");
+    expect(won.style.color).toBe("var(--color-sea-mist)");
+
+    const lost = screen.getByTestId("band-lost");
+    expect(lost.style.background).toBe("var(--color-raspberry)");
+    expect(lost.style.color).toBe("var(--color-on-brand)");
+
+    for (const stage of STAGES) {
+      expect(screen.getByTestId(`band-${stage.stage}`).style.color).not.toBe("var(--color-ink)");
+    }
   });
 });

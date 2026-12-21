@@ -20,6 +20,19 @@
   --color-grid: #e4ecee;
   --color-bar-soft: #839da5;
 
+  /* Fixed brand colors, the same in both modes. */
+  --color-midnight: #073b4c;
+  --color-on-brand: #ffffff;
+
+  --color-scrim: rgba(7, 59, 76, 0.4);
+  --color-scrollbar: #cdd8db;
+  --color-slot: rgba(205, 216, 219, 0.5);
+
+  --shadow-dialog: 0 12px 40px rgba(7, 59, 76, 0.24);
+  --shadow-popover: 0 8px 28px rgba(7, 59, 76, 0.2);
+  --shadow-tooltip: 0 6px 20px rgba(7, 59, 76, 0.18);
+  --shadow-lift: 0 10px 28px rgba(7, 59, 76, 0.22);
+
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -50,11 +63,38 @@
   }
 }
 
+/* Dark values from the spec's color tokens. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #04232e;
+  --color-panel: #000000;
+  --color-ink: #cdd8db;
+  --color-muted: #8fa9b3;
+  --color-sea-green-text: #06d6a0;
+  --color-marigold-text: #ffc145;
+  --color-late-tint: #3b1a25;
+  --color-grid: #163c48;
+  --color-bar-soft: #e7eff1;
+
+  --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-scrollbar: #3a5661;
+  --color-slot: rgba(205, 216, 219, 0.16);
+
+  --shadow-dialog: 0 12px 40px rgba(0, 0, 0, 0.55);
+  --shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --shadow-tooltip: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --shadow-lift: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
 @layer base {
   html,
   body {
     margin: 0;
     padding: 0;
+  }
+
+  html {
+    color-scheme: light;
   }
 
   body {
@@ -151,7 +191,7 @@
 
   .btn-primary {
     background: var(--color-sea-green);
-    color: var(--color-ink);
+    color: var(--color-midnight);
   }
 
   .btn-secondary {
@@ -161,7 +201,7 @@
 
   .btn-danger {
     background: var(--color-raspberry);
-    color: #fff;
+    color: var(--color-on-brand);
   }
 
   .icon-btn {

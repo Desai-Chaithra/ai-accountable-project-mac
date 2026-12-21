@@ -558,6 +558,7 @@ Light and dark modes use the same tokens with different values. Light mode keeps
 | Late tint | `#FDECF1` | `#3B1A25` | Late cards (light: Midnight text on it is 10.61:1; dark: Sea Mist text on it is 10.62:1) |
 | Grid | `#E4ECEE` | `#163C48` | Horizontal chart grid lines |
 | Bar, so far | `#839DA5` | `#E7EFF1` | The current month's bar |
+| Drag slot | `#CDD8DB` at 50% | `#CDD8DB` at 16% | Gap showing where a dragged card will land |
 
 ### Stage, chip and chart colors
 
