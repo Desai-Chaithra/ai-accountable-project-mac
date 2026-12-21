@@ -15,11 +15,15 @@ Each change has a folder, `docs/changes/<branch name>/`, holding that change's `
 
 Update `docs/STATUS.md` when you finish a piece of work.
 
+If a change adds or changes a colour token, file, command or other behaviour, update `docs/spec.md` in the same change. It describes the product as it is, with nothing missing and nothing extra.
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
 ## Checking and testing
 
 Run `npm run check` from the project root before calling any work finished, and fix failures until it passes.
+
+Running `npm` or `uv` can rewrite `package-lock.json` or `uv.lock`. Don't leave lockfile changes in the diff unless a dependency changed.
 
 `npm run check` runs all of these, and fails if any of them fails:
 
