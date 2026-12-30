@@ -164,6 +164,8 @@ Accountable has only been run on a Mac. It's built to work the same on Windows a
 
 `lefthook.yml` runs a pre-commit hook that formats staged frontend and backend files and re-stages them, then runs ESLint, Ruff, TypeScript, ty and gitleaks. It skips the tests. Run `npx lefthook install` after a fresh checkout to install the git hook.
 
+GitHub Actions CI runs `npm run check:quick` on every push, leaving out the end-to-end tests so a run takes a few minutes instead of many; run `npm run check` locally before each merge. `.github/workflows/ci.yml` installs Node, uv and dependencies and runs the checks, with no secrets.
+
 OpenCode plugins in `.opencode/plugins/` run `npm run check:quick` when a turn goes idle and send a failure back once for the agent to fix, and block agent edits to `.env` and other local `.env.*` files while leaving `.env.example` editable.
 
 ## Running the tests

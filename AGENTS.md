@@ -34,7 +34,7 @@ Running `npm` or `uv` can rewrite `package-lock.json` or `uv.lock`. Don't leave 
 - gitleaks across the repository, allowing the git-ignored `.env`
 - `npm test`, with at least 80% unit test coverage
 
-`npm run check:quick` runs the same checks and unit tests without the end-to-end tests. `npm run format` fixes the frontend and backend formatting.
+`npm run check:quick` runs the same checks and unit tests without the end-to-end tests. CI runs `npm run check:quick`, so the end-to-end tests run only on your computer; run `npm run check` before each merge. `npm run format` fixes the frontend and backend formatting.
 
 `npm test` runs the type check, the backend unit tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright), ends with a summary, and exits with an error if any of them failed. It takes about two minutes on 10 cores, and uses its own temporary databases. It picks the number of end-to-end workers from the machine's cores and memory. `ACCOUNTABLE_TEST_WORKERS=2 npm test` sets it by hand.
 
